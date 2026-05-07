@@ -4,7 +4,7 @@ plugins {
 }
 
 group = 'com.bytehonor.sdk'
-version = '1.3.23'
+version = '1.3.24'
 
 java {
     sourceCompatibility = 17
