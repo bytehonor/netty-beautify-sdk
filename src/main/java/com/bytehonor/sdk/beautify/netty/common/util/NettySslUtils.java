@@ -23,7 +23,7 @@ import io.netty.handler.ssl.SslContextBuilder;
 
 /**
  * <pre>
- * tls配置
+ * TLS 配置工具。
  * 
  * https://blog.csdn.net/luo15242208310/article/details/108215019
  * 
@@ -38,9 +38,10 @@ public class NettySslUtils {
     private static final Logger LOG = LoggerFactory.getLogger(NettySslUtils.class);
 
     /**
-     * @param password
-     * @return
-     * @throws Exception
+     * 创建服务端 SslContext。
+     *
+     * @param password JKS 证书密码
+     * @return 服务端 SslContext
      */
     public static SslContext server(String password) {
         Objects.requireNonNull(password, "password");
@@ -62,6 +63,12 @@ public class NettySslUtils {
         }
     }
 
+    /**
+     * 从 classpath 读取默认 JKS 证书。
+     *
+     * @return JKS 输入流
+     * @throws IOException 证书读取失败
+     */
     private static InputStream readJksStream() throws IOException {
         ClassPathResource resource = new ClassPathResource(NettyConstants.JKS_FILE_PATH);
         InputStream is = resource.getInputStream(); // InputStream is = new FileInputStream(jksPath);
@@ -71,6 +78,12 @@ public class NettySslUtils {
         return is;
     }
 
+    /**
+     * 创建客户端 SslContext。
+     *
+     * @param password JKS 证书密码
+     * @return 客户端 SslContext
+     */
     public static SslContext client(String password) {
         Objects.requireNonNull(password, "password");
         try {
@@ -90,6 +103,12 @@ public class NettySslUtils {
         }
     }
 
+    /**
+     * 创建服务端模式 SSLEngine。
+     *
+     * @param password JKS 证书密码
+     * @return 服务端模式 SSLEngine
+     */
     public static SSLEngine serverSsl(String password) {
         Objects.requireNonNull(password, "password");
 
@@ -118,6 +137,12 @@ public class NettySslUtils {
         }
     }
 
+    /**
+     * 创建客户端模式 SSLEngine。
+     *
+     * @param password JKS 证书密码
+     * @return 客户端模式 SSLEngine
+     */
     public static SSLEngine clientSsl(String password) {
         Objects.requireNonNull(password, "password");
 

@@ -19,7 +19,12 @@ import io.netty.buffer.ByteBuf;
 import io.netty.channel.Channel;
 
 /**
- * 多线程
+ * 入站消息线程池。
+ * <p>
+ * Netty I/O 线程只负责接收 ByteBuf，实际协议校验、解析和业务回调在该线程池中执行。
+ * </p>
+ *
+ * @author lijianqiang
  */
 public class NettyInboundPoolExecutor {
 
@@ -47,8 +52,9 @@ public class NettyInboundPoolExecutor {
     }
 
     /**
+     * 提交入站解析任务。
      * 
-     * @param task
+     * @param task 安全任务
      */
     private static void add(NettyTask task) {
         Objects.requireNonNull(task, "task");
@@ -56,6 +62,13 @@ public class NettyInboundPoolExecutor {
         self().execute(task);
     }
 
+    /**
+     * 异步处理入站消息。
+     *
+     * @param stamp    通道标识
+     * @param msg      Netty 入站对象，当前支持 ByteBuf
+     * @param consumer 解析出文本后的回调
+     */
     public static void onMessage(final String stamp, final Object msg, final BiConsumer<String, String> consumer) {
         add(new NettyTask() {
 
@@ -72,6 +85,7 @@ public class NettyInboundPoolExecutor {
 
         if (msg instanceof ByteBuf) {
             ByteBuf buf = (ByteBuf) msg;
+            // 按 SDK 协议读取、校验并解析 data 区域，回调上层处理 NettyFrame JSON 文本。
             byte[] bytes = NettyDataUtils.readBytes(buf);
             NettyDataUtils.validate(bytes);
             String text = NettyDataUtils.parseData(bytes);

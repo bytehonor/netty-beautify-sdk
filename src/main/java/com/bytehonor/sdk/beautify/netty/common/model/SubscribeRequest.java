@@ -4,7 +4,7 @@ import java.io.Serializable;
 import java.util.Objects;
 
 /**
- * 单个主题定
+ * 单个 subject 的订阅请求。
  * 
  * @author lijianqiang
  *
@@ -17,10 +17,22 @@ public class SubscribeRequest implements Serializable {
 
     private Boolean subscribed;
 
+    /**
+     * 创建订阅指定 subject 的请求。
+     *
+     * @param subject 订阅主题，通常为业务类型全限定名
+     * @return 订阅请求
+     */
     public static SubscribeRequest yes(String subject) {
         return of(subject, true);
     }
     
+    /**
+     * 创建取消订阅指定 subject 的请求。
+     *
+     * @param subject 订阅主题，通常为业务类型全限定名
+     * @return 取消订阅请求
+     */
     public static SubscribeRequest no(String subject) {
         return of(subject, false);
     }

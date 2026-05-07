@@ -12,6 +12,11 @@ import io.netty.handler.ssl.SslContext;
 import io.netty.handler.ssl.SslHandler;
 
 /**
+ * 服务端 SSL Pipeline 初始化器。
+ * <p>
+ * 在普通服务端 Pipeline 前按配置增加 SSL Handler。
+ * </p>
+ *
  * @author lijianqiang
  *
  */
@@ -33,6 +38,7 @@ public class NettyServerSslInitializer extends ChannelInitializer<SocketChannel>
         ChannelPipeline pipeline = ch.pipeline();
         // 也可以选择将处理器加到pipeLine的那个位置
         if (config.isSsl()) {
+            // sslEngine=true 时直接使用 JDK SSLEngine，否则使用 Netty SslContext。
             if (config.isSslEngine()) {
                 pipeline.addFirst("ssl", new SslHandler(NettySslUtils.serverSsl(config.getSslPassword())));
             } else {
@@ -41,12 +47,12 @@ public class NettyServerSslInitializer extends ChannelInitializer<SocketChannel>
             }
         }
 
-        // 自定义的空闲检测
+        // 自定义空闲检测，触发 IdleStateEvent 后交给后续心跳 Handler 处理。
 //        pipeline.addLast(new IdleStateHandler(config.getReadIdleSeconds(), config.getWritIdleSeconds(),
 //                config.getAllIdleSeconds()));
         pipeline.addLast(new NettyIdleStateChecker());
 
-        // byte数组写法， 一些限定和编码解码器
+        // 按自定义协议的 length 字段拆包，解决 TCP 粘包/半包。
         pipeline.addLast(new NettyLengthFrameDecoder());
         pipeline.addLast(new NettyServerInboundHandler(handler));
 

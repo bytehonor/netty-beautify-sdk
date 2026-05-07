@@ -15,6 +15,11 @@ import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInboundHandlerAdapter;
 
 /**
+ * 服务端入站事件处理器。
+ * <p>
+ * 负责把连接生命周期同步到缓存和业务回调，并将收到的 ByteBuf 交给公共线程池解析。
+ * </p>
+ *
  * @author lijianqiang
  *
  */
@@ -32,7 +37,7 @@ public class NettyServerInboundHandler extends ChannelInboundHandlerAdapter {
 
     @Override
     public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception {
-        // 客户端上传消息
+        // 读取客户端上行消息，后续由公共入站线程池解析协议帧。
         Channel channel = ctx.channel();
         String stamp = NettyChannelUtils.stamp(channel);
         onMessage(stamp, msg);
@@ -81,6 +86,7 @@ public class NettyServerInboundHandler extends ChannelInboundHandlerAdapter {
     private void onDisconnected(Channel channel, String remoteAddress, String stamp) {
         LOG.info("onDisconnected remoteAddress:{}, stamp:{}", remoteAddress, stamp);
 
+        // 连接断开时同时清理全局通道集合和 stamp -> channel 映射。
         ChannelCacheHolder.remove(channel);
         StampChannelHolder.remove(stamp);
         handler.onDisconnected(stamp);
@@ -89,6 +95,7 @@ public class NettyServerInboundHandler extends ChannelInboundHandlerAdapter {
     private void onConnected(Channel channel, String remoteAddress, String stamp) {
         LOG.info("onConnected remoteAddress:{}, stamp:{}", remoteAddress, stamp);
 
+        // 服务端使用 Netty channelId 作为 stamp，供后续发送消息定位通道。
         ChannelCacheHolder.add(channel);
         StampChannelHolder.put(stamp, channel);
         handler.onConnected(stamp);

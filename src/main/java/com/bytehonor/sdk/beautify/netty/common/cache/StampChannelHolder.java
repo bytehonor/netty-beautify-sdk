@@ -8,6 +8,11 @@ import com.bytehonor.sdk.beautify.netty.common.constant.NettyConstants;
 import io.netty.channel.Channel;
 
 /**
+ * stamp 到 Channel 的全局映射缓存。
+ * <p>
+ * 发送消息时通过 stamp 找到目标连接。
+ * </p>
+ *
  * @author lijianqiang
  *
  */
@@ -16,7 +21,7 @@ public class StampChannelHolder {
     private static final int CAP = NettyConstants.CAPACITY;
 
     /**
-     * stamp channel
+     * key 为通道标识 stamp，value 为 Netty Channel。
      */
     private static final ConcurrentHashMap<String, Channel> MAP = new ConcurrentHashMap<String, Channel>(CAP);
 
@@ -24,6 +29,12 @@ public class StampChannelHolder {
         return MAP.size();
     }
 
+    /**
+     * 绑定 stamp 和通道。
+     *
+     * @param stamp   通道标识
+     * @param channel Netty 通道
+     */
     public static void put(String stamp, Channel channel) {
         Objects.requireNonNull(stamp, "stamp");
         Objects.requireNonNull(channel, "channel");
@@ -31,18 +42,35 @@ public class StampChannelHolder {
         MAP.put(stamp, channel);
     }
 
+    /**
+     * 按 stamp 查找通道。
+     *
+     * @param stamp 通道标识
+     * @return 对应通道，不存在时返回 null
+     */
     public static Channel get(String stamp) {
         Objects.requireNonNull(stamp, "stamp");
 
         return MAP.get(stamp);
     }
 
+    /**
+     * 移除 stamp 绑定。
+     *
+     * @param stamp 通道标识
+     */
     public static void remove(String stamp) {
         Objects.requireNonNull(stamp, "stamp");
 
         MAP.remove(stamp);
     }
 
+    /**
+     * 判断指定 stamp 是否已绑定通道。
+     *
+     * @param stamp 通道标识
+     * @return true 表示存在绑定
+     */
     public static boolean has(String stamp) {
         Objects.requireNonNull(stamp, "stamp");
 

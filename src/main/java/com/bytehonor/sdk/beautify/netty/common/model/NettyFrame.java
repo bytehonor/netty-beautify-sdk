@@ -6,7 +6,11 @@ import java.util.Objects;
 import com.bytehonor.sdk.beautify.netty.common.util.NettyJsonUtils;
 
 /**
- * 
+ * SDK 内部传输的逻辑消息帧。
+ * <p>
+ * method 表示帧类型，subject 表示业务载荷类型，body 保存实际 JSON 文本。
+ * </p>
+ *
  * @author lijianqiang
  *
  */
@@ -18,6 +22,9 @@ public class NettyFrame implements Serializable {
 
     public static final String PONG = "pong";
 
+    /**
+     * 业务消息帧类型。
+     */
     public static final String PAYLOAD = "payload";
 
     /**
@@ -27,13 +34,27 @@ public class NettyFrame implements Serializable {
 
     private String subject;
 
+    /**
+     * JSON 字符串形式的载荷内容。
+     */
     private String body;
 
+    /**
+     * 从 JSON 文本还原 NettyFrame。
+     *
+     * @param json NettyFrame 的 JSON 文本
+     * @return 反序列化后的消息帧
+     */
     public static NettyFrame fromJson(String json) {
         Objects.requireNonNull(json, "json");
         return NettyJsonUtils.fromJson(json, NettyFrame.class);
     }
 
+    /**
+     * 创建 ping 心跳帧，body 使用当前时间戳字符串。
+     *
+     * @return ping 消息帧
+     */
     public static NettyFrame ping() {
         NettyFrame model = new NettyFrame();
         model.setMethod(PING);
@@ -42,6 +63,11 @@ public class NettyFrame implements Serializable {
         return model;
     }
 
+    /**
+     * 创建 pong 心跳响应帧，body 使用当前时间戳字符串。
+     *
+     * @return pong 消息帧
+     */
     public static NettyFrame pong() {
         NettyFrame model = new NettyFrame();
         model.setMethod(PONG);
@@ -50,6 +76,12 @@ public class NettyFrame implements Serializable {
         return model;
     }
 
+    /**
+     * 将业务载荷包装成 payload 消息帧。
+     *
+     * @param payload 业务载荷
+     * @return payload 消息帧
+     */
     public static NettyFrame payload(NettyPayload payload) {
         Objects.requireNonNull(payload, "payload");
 
@@ -84,6 +116,11 @@ public class NettyFrame implements Serializable {
         this.body = body;
     }
 
+    /**
+     * 返回用于日志输出的 body 摘要，避免完整输出过长内容。
+     *
+     * @return 日志友好的 body 文本
+     */
     public String beautifyBody() {
         if (body == null || body.isEmpty()) {
             return "";

@@ -11,6 +11,11 @@ import com.bytehonor.sdk.beautify.netty.common.constant.NettyConstants;
 import io.netty.buffer.ByteBuf;
 
 /**
+ * SDK 自定义字节协议工具。
+ * <p>
+ * 负责构建、校验和解析 head + length + data + check + end 格式的协议帧。
+ * </p>
+ *
  * @author lijianqiang
  *
  */
@@ -20,6 +25,12 @@ public class NettyDataUtils {
 
     private static final String UTF_8 = "UTF-8";
 
+    /**
+     * 将字符串内容构建为可发送的协议字节。
+     *
+     * @param data 业务文本
+     * @return 完整协议帧字节
+     */
     public static byte[] build(String data) {
         Objects.requireNonNull(data, "data");
 
@@ -27,10 +38,10 @@ public class NettyDataUtils {
     }
 
     /**
+     * 构建完整协议帧。
      * 
-     * @param type
-     * @param data
-     * @return
+     * @param data data 区域字节
+     * @return 完整协议帧字节
      */
     private static byte[] doBuild(byte[] data) {
         Objects.requireNonNull(data, "data");
@@ -40,7 +51,7 @@ public class NettyDataUtils {
 
         byte[] bytes = new byte[total];
         bytes[0] = NettyConstants.HEAD;
-        int dataLengthValue = dataLength + NettyConstants.CHECK_SIZE + NettyConstants.END_SIZE; // 数据长度，4byte，包含data+check+end
+        int dataLengthValue = dataLength + NettyConstants.CHECK_SIZE + NettyConstants.END_SIZE; // length 值包含 data + check + end。
         byte lenBytes[] = NettyByteUtils.intToByte4(dataLengthValue);
         bytes[1] = lenBytes[0];
         bytes[2] = lenBytes[1];
@@ -64,8 +75,8 @@ public class NettyDataUtils {
     public static byte[] buildCecheckBytes(byte[] bytes) {
         Objects.requireNonNull(bytes, "bytes");
 
-        int total = bytes.length;
         // 校验方式：累加和，check = length + data
+        int total = bytes.length;
         int lengthCheck = total - NettyConstants.HEAD_SIZE - NettyConstants.CHECK_SIZE - NettyConstants.END_SIZE;
         byte[] checks = new byte[lengthCheck];
         NettyByteUtils.copy(bytes, 1, lengthCheck, checks);
@@ -88,11 +99,16 @@ public class NettyDataUtils {
         Objects.requireNonNull(buf, "buf");
 
         byte[] bytes = new byte[buf.readableBytes()];
-        buf.readBytes(bytes);// 复制内容到字节数组bytes
+        buf.readBytes(bytes);// 复制内容到字节数组 bytes。
         buf.release();
         return bytes;
     }
 
+    /**
+     * 校验协议帧的头、尾、长度和校验和。
+     *
+     * @param bytes 完整协议帧字节
+     */
     public static void validate(byte[] bytes) {
         Objects.requireNonNull(bytes, "bytes");
 
@@ -132,6 +148,12 @@ public class NettyDataUtils {
         }
     }
 
+    /**
+     * 解析 length 字段原始字节。
+     *
+     * @param bytes 完整协议帧字节
+     * @return length 字段字节
+     */
     public static byte[] parseLengthBytes(byte[] bytes) {
         Objects.requireNonNull(bytes, "bytes");
 
@@ -140,6 +162,12 @@ public class NettyDataUtils {
         return copy;
     }
 
+    /**
+     * 解析 length 字段整数值。
+     *
+     * @param bytes 完整协议帧字节
+     * @return length 字段值
+     */
     public static int parseLengthValue(byte[] bytes) {
         Objects.requireNonNull(bytes, "bytes");
 
@@ -147,6 +175,12 @@ public class NettyDataUtils {
         return NettyByteUtils.bytesToInt(copy);
     }
 
+    /**
+     * 解析 check 字段原始字节。
+     *
+     * @param bytes 完整协议帧字节
+     * @return check 字段字节
+     */
     public static byte[] parseCheckBytes(byte[] bytes) {
         Objects.requireNonNull(bytes, "bytes");
 
@@ -157,6 +191,12 @@ public class NettyDataUtils {
         return copy;
     }
 
+    /**
+     * 解析 data 区域原始字节。
+     *
+     * @param bytes 完整协议帧字节
+     * @return data 区域字节
+     */
     public static byte[] parseDataBytes(byte[] bytes) {
         Objects.requireNonNull(bytes, "bytes");
 
@@ -168,6 +208,12 @@ public class NettyDataUtils {
         return copy;
     }
 
+    /**
+     * 解析 data 区域为字符串。
+     *
+     * @param bytes 完整协议帧字节
+     * @return data 文本
+     */
     public static String parseData(byte[] bytes) {
         Objects.requireNonNull(bytes, "bytes");
 

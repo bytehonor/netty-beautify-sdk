@@ -21,6 +21,11 @@ import io.netty.channel.nio.NioEventLoopGroup;
 import io.netty.channel.socket.nio.NioSocketChannel;
 
 /**
+ * Netty 客户端入口。
+ * <p>
+ * 负责创建 Bootstrap、连接服务端，并通过定时 ping 保持连接可用。
+ * </p>
+ *
  * @author lijianqiang
  *
  */
@@ -33,7 +38,7 @@ public class NettyClient {
     private final NettyClientHandler handler;
     private final Bootstrap bootstrap;
 
-    // 连接服务端的端口号地址和端口号
+    // 根据 host:port 生成固定 stamp，用于客户端连接缓存和后续发送消息。
     private NettyClient(NettyClientConfig config, NettyClientHandler handler) {
         this.stamp = NettyChannelUtils.stamp(config.getHost(), config.getPort());
         this.config = config;
@@ -50,11 +55,17 @@ public class NettyClient {
         return bootstrap;
     }
 
+    /**
+     * 启动客户端连接，并开启定时 ping 保活。
+     */
     public void run() {
         connect();
         keepAlive();
     }
 
+    /**
+     * 同步发起连接请求，连接失败时回调 handler.onError。
+     */
     public void connect() {
         LOG.info("Netty client connect, stamp:{}", stamp);
         // 发起异步连接请求，绑定连接端口和host信息
@@ -94,10 +105,20 @@ public class NettyClient {
         }, config.getPingDelayMills(), config.getPingIntervalMillis());
     }
 
+    /**
+     * 返回客户端连接使用的通道标识。
+     *
+     * @return 通道标识
+     */
     public String getStamp() {
         return stamp;
     }
 
+    /**
+     * 判断当前 stamp 是否已绑定可用通道。
+     *
+     * @return true 表示连接缓存中存在该 stamp
+     */
     public boolean isConnected() {
         return StampChannelHolder.has(stamp);
     }
@@ -110,6 +131,11 @@ public class NettyClient {
         return new Builder(host, port);
     }
 
+    /**
+     * NettyClient 构建器。
+     *
+     * @author lijianqiang
+     */
     public static final class Builder {
         private NettyClientConfig config;
         private NettyClientHandler handler;
@@ -119,12 +145,23 @@ public class NettyClient {
             this.handler = new DefaultNettyClientHandler();
         }
 
+        /**
+         * 设置客户端事件回调。
+         *
+         * @param handler 客户端回调处理器
+         * @return 当前构建器
+         */
         public Builder handler(NettyClientHandler handler) {
             Objects.requireNonNull(handler, "handler");
             this.handler = handler;
             return this;
         }
 
+        /**
+         * 构建客户端实例。
+         *
+         * @return Netty 客户端
+         */
         public NettyClient build() {
             return new NettyClient(config, handler);
         }

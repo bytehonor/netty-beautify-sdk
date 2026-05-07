@@ -10,7 +10,10 @@ import com.bytehonor.sdk.beautify.netty.common.model.NettyMessage;
 import com.bytehonor.sdk.beautify.netty.common.model.NettyPayload;
 
 /**
- * 放入线程池处理
+ * Netty 消息接收分发器。
+ * <p>
+ * 将 NettyFrame 按 method 分流：ping 自动回复 pong，payload 按 subject 找到消费者处理。
+ * </p>
  * 
  * @author lijianqiang
  *
@@ -25,11 +28,21 @@ public final class NettyMessageReceiver {
         this.factory = new NettyConsumerFactory();
     }
 
+    /**
+     * 注册业务消费者。
+     *
+     * @param consumer 按 subject 消费 payload 的消费者
+     */
     public final void addConsumer(NettyConsumer consumer) {
         Objects.requireNonNull(consumer, "consumer");
         this.factory.add(consumer);
     }
 
+    /**
+     * 处理一条入站消息。
+     *
+     * @param message 入站消息上下文
+     */
     public final void onMessage(final NettyMessage message) {
         if (message == null) {
             LOG.warn("message null");
@@ -41,6 +54,7 @@ public final class NettyMessageReceiver {
 
     private void handle(NettyMessage message) {
         final String stamp = message.getStamp();
+        // text 是 NettyFrame 的 JSON 文本，先还原为逻辑消息帧再按 method 分发。
         final NettyFrame frame = NettyFrame.fromJson(message.getText());
         if (LOG.isDebugEnabled()) {
             LOG.debug("process method:{}, subject:{}, stamp:{}", frame.getMethod(), frame.getSubject(), stamp);
@@ -72,6 +86,9 @@ public final class NettyMessageReceiver {
         LOG.debug("stamp:{}", stamp);
     }
 
+    /**
+     * 处理业务 payload 帧，subject 找不到消费者时只记录日志。
+     */
     private void doPayload(String stamp, NettyFrame frame) {
         String subject = frame.getSubject();
         NettyConsumer consumer = factory.get(subject);

@@ -1,6 +1,8 @@
 package com.bytehonor.sdk.beautify.netty.common.exception;
 
 /**
+ * Netty Beautify SDK 运行时异常。
+ *
  * @author lijianqiang
  *
  */

@@ -7,6 +7,11 @@ import com.bytehonor.sdk.beautify.netty.common.cache.ChannelCacheHolder;
 import com.bytehonor.sdk.beautify.netty.common.cache.StampChannelHolder;
 
 /**
+ * 服务端连接缓存检查任务。
+ * <p>
+ * 当前仅记录 ChannelCacheHolder 和 StampChannelHolder 的数量。
+ * </p>
+ *
  * @author lijianqiang
  *
  */

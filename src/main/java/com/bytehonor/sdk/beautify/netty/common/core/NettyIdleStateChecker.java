@@ -5,6 +5,11 @@ import com.bytehonor.sdk.beautify.netty.common.constant.NettyConstants;
 import io.netty.handler.timeout.IdleStateHandler;
 
 /**
+ * Netty 空闲状态检测器。
+ * <p>
+ * 默认使用 NettyConstants 中的读、写、读写空闲时间。
+ * </p>
+ *
  * @author lijianqiang
  *
  */

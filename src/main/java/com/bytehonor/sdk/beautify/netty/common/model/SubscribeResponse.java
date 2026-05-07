@@ -4,6 +4,8 @@ import java.io.Serializable;
 import java.util.Objects;
 
 /**
+ * 单个 subject 的订阅处理结果。
+ *
  * @author lijianqiang
  *
  */
@@ -13,8 +15,18 @@ public class SubscribeResponse implements Serializable {
 
     private String subject;
 
+    /**
+     * 已完成处理的数量。
+     */
     private Integer completed;
 
+    /**
+     * 创建订阅响应。
+     *
+     * @param subject   订阅主题
+     * @param completed 已完成处理数量
+     * @return 订阅响应
+     */
     public static SubscribeResponse of(String subject, Integer completed) {
         Objects.requireNonNull(subject, "subject");
         SubscribeResponse result = new SubscribeResponse();

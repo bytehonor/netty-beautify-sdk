@@ -20,7 +20,10 @@ import io.netty.buffer.Unpooled;
 import io.netty.channel.Channel;
 
 /**
- * 直接发送 和 单线程缓冲发送
+ * Netty 消息发送器。
+ * <p>
+ * 支持直接发送 ping/pong/payload，也支持把业务 payload 放入单线程队列顺序发送。
+ * </p>
  * 
  * @author lijianqiang
  *
@@ -45,6 +48,11 @@ public final class NettyMessageSender {
         return LazyHolder.SINGLE;
     }
 
+    /**
+     * 直接发送 ping 心跳帧。
+     *
+     * @param stamp 通道标识
+     */
     public static void ping(String stamp) {
         Objects.requireNonNull(stamp, "stamp");
 
@@ -52,6 +60,11 @@ public final class NettyMessageSender {
         doSendFrame(stamp, NettyFrame.ping());
     }
 
+    /**
+     * 直接发送 pong 心跳响应帧。
+     *
+     * @param stamp 通道标识
+     */
     public static void pong(String stamp) {
         Objects.requireNonNull(stamp, "stamp");
 
@@ -59,6 +72,12 @@ public final class NettyMessageSender {
         doSendFrame(stamp, NettyFrame.pong());
     }
 
+    /**
+     * 直接发送业务载荷。
+     *
+     * @param stamp   通道标识
+     * @param payload 业务载荷
+     */
     public static void send(String stamp, NettyPayload payload) {
         Objects.requireNonNull(stamp, "stamp");
         Objects.requireNonNull(payload, "payload");
@@ -66,6 +85,12 @@ public final class NettyMessageSender {
         doSendFrame(stamp, NettyFrame.payload(payload));
     }
 
+    /**
+     * 将业务载荷放入单线程发送队列。
+     *
+     * @param stamp   通道标识
+     * @param payload 业务载荷
+     */
     public static void add(String stamp, NettyPayload payload) {
         Objects.requireNonNull(stamp, "stamp");
         Objects.requireNonNull(payload, "payload");
@@ -73,6 +98,9 @@ public final class NettyMessageSender {
         self().service.execute(NettySendTask.of(stamp, payload));
     }
 
+    /**
+     * 根据 stamp 查找通道，构建协议字节后写入 Netty Channel。
+     */
     private static void doSendFrame(String stamp, NettyFrame frame) {
         Channel channel = StampChannelHolder.get(stamp);
         if (channel == null) {
@@ -94,7 +122,7 @@ public final class NettyMessageSender {
             LOG.debug("send method:{}, bytes:{}, stamp:{}", frame.getMethod(), bytes.length, stamp);
         }
 
-        ByteBuf buf = Unpooled.buffer();// netty需要用ByteBuf传输
+        ByteBuf buf = Unpooled.buffer();// Netty 需要用 ByteBuf 传输
         buf.writeBytes(bytes);
         channel.writeAndFlush(buf);
     }

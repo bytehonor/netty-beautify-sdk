@@ -8,6 +8,15 @@ import org.slf4j.LoggerFactory;
 
 import com.bytehonor.sdk.beautify.netty.common.constant.NettyConstants;
 
+/**
+ * 字节数组 AES 工具。
+ * <p>
+ * 使用 NettyConstants 中的固定算法和密钥处理二进制数据。
+ * </p>
+ *
+ * @author lijianqiang
+ *
+ */
 public class NettyAesByteUtils {
 
     private static final Logger LOG = LoggerFactory.getLogger(NettyAesByteUtils.class);
@@ -15,7 +24,10 @@ public class NettyAesByteUtils {
     private static byte[] SEC_KEY_BYTES = to16BitBytes(NettyConstants.AES_KEY.getBytes());
 
     /**
-     * 加密
+     * 加密字节数组。
+     *
+     * @param data 明文字节
+     * @return 密文字节，失败时返回 null
      */
     public static byte[] encrypt(byte[] data) {
         try {
@@ -29,7 +41,10 @@ public class NettyAesByteUtils {
     }
 
     /**
-     * 解密 hexStr 必须是16的倍数
+     * 解密字节数组。
+     *
+     * @param data 密文字节
+     * @return 明文字节，失败时返回 null
      */
     public static byte[] decrypt(byte[] data) {
         try {

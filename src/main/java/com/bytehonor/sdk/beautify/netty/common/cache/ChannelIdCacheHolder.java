@@ -8,6 +8,11 @@ import java.util.concurrent.ConcurrentHashMap;
 import io.netty.channel.ChannelId;
 
 /**
+ * ChannelId 集合缓存。
+ * <p>
+ * 用于在 subject 维度下保存多个 ChannelId。
+ * </p>
+ *
  * @author lijianqiang
  *
  */
@@ -23,18 +28,39 @@ public class ChannelIdCacheHolder {
         return map;
     }
 
+    /**
+     * 添加 ChannelId。
+     *
+     * @param id 通道 ID
+     */
     public void add(ChannelId id) {
         map.put(id.asLongText(), id);
     }
 
+    /**
+     * 移除 ChannelId。
+     *
+     * @param id 通道 ID
+     */
     public void remove(ChannelId id) {
         map.remove(id.asLongText());
     }
 
+    /**
+     * 判断 ChannelId 是否存在。
+     *
+     * @param id 通道 ID
+     * @return true 表示已存在
+     */
     public boolean contains(ChannelId id) {
         return map.contains(id.asLongText());
     }
 
+    /**
+     * 返回当前缓存中的 ChannelId 快照。
+     *
+     * @return ChannelId 集合
+     */
     public Set<ChannelId> values() {
         if (map.isEmpty()) {
             return new HashSet<ChannelId>();

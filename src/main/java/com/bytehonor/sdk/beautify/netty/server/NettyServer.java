@@ -19,6 +19,11 @@ import io.netty.handler.logging.LogLevel;
 import io.netty.handler.logging.LoggingHandler;
 
 /**
+ * Netty 服务端入口。
+ * <p>
+ * 负责创建 ServerBootstrap，并在独立线程中绑定端口启动服务。
+ * </p>
+ *
  * @author lijianqiang
  *
  */
@@ -32,6 +37,9 @@ public final class NettyServer {
 
     private final ServerBootstrap bootstrap;
 
+    /**
+     * 服务端启动线程，避免 start 调用阻塞业务线程。
+     */
     private final Thread thread;
 
     private NettyServer(NettyServerConfig config, NettyServerHandler handler) {
@@ -78,6 +86,9 @@ public final class NettyServer {
         return thread;
     }
 
+    /**
+     * 异步启动服务端。
+     */
     public void start() {
         thread.start();
     }
@@ -105,6 +116,11 @@ public final class NettyServer {
         return new Builder(port);
     }
 
+    /**
+     * NettyServer 构建器。
+     *
+     * @author lijianqiang
+     */
     public static final class Builder {
         private NettyServerConfig config;
         private NettyServerHandler handler;
@@ -114,12 +130,26 @@ public final class NettyServer {
             this.handler = new DefaultNettyServerHandler();
         }
 
+        /**
+         * 设置服务端事件回调。
+         *
+         * @param handler 服务端回调处理器
+         * @return 当前构建器
+         */
         public Builder handler(NettyServerHandler handler) {
             Objects.requireNonNull(handler, "handler");
             this.handler = handler;
             return this;
         }
 
+        /**
+         * 设置连接空闲检测时间。
+         *
+         * @param readIdleSeconds  读空闲秒数
+         * @param writIdleSeconds  写空闲秒数
+         * @param allIdleSeconds   读写均空闲秒数
+         * @return 当前构建器
+         */
         public Builder idles(int readIdleSeconds, int writIdleSeconds, int allIdleSeconds) {
             this.config.setReadIdleSeconds(readIdleSeconds);
             this.config.setWritIdleSeconds(writIdleSeconds);
@@ -127,6 +157,11 @@ public final class NettyServer {
             return this;
         }
 
+        /**
+         * 构建服务端实例。
+         *
+         * @return Netty 服务端
+         */
         public NettyServer build() {
             return new NettyServer(config, handler);
         }

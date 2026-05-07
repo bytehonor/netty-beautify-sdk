@@ -4,6 +4,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
+ * 默认客户端回调实现。
+ * <p>
+ * 仅记录连接生命周期和异常日志，业务方可继承 AbstractClientHandler 自定义处理。
+ * </p>
+ *
  * @author lijianqiang
  *
  */

@@ -7,6 +7,15 @@ import java.util.concurrent.TimeUnit;
 
 import org.springframework.scheduling.concurrent.CustomizableThreadFactory;
 
+/**
+ * Netty SDK 内部定时任务调度器。
+ * <p>
+ * 使用单线程 ScheduledExecutorService 执行固定间隔任务。
+ * </p>
+ *
+ * @author lijianqiang
+ *
+ */
 public class NettyTaskScheduler {
 
     private static final String NAMED = "netty-schedule-thread-";
@@ -31,11 +40,11 @@ public class NettyTaskScheduler {
     }
 
     /**
-     * 毫秒
+     * 按固定间隔调度任务，时间单位为毫秒。
      * 
-     * @param task
-     * @param delayMillis
-     * @param intervalMillis
+     * @param task           待执行任务
+     * @param delayMillis    首次执行延迟
+     * @param intervalMillis 后续执行间隔
      */
     public static void schedule(NettyTask task, long delayMillis, long intervalMillis) {
         Objects.requireNonNull(task, "task");

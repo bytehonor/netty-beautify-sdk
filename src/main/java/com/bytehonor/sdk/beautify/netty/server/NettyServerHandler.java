@@ -1,19 +1,48 @@
 package com.bytehonor.sdk.beautify.netty.server;
 
 /**
+ * 服务端生命周期和消息回调接口。
+ * <p>
+ * stamp 是服务端侧连接的通道标识，text 是 NettyFrame 的 JSON 文本。
+ * </p>
+ *
  * @author lijianqiang
  *
  */
 public interface NettyServerHandler {
 
+    /**
+     * 服务端端口绑定成功后触发。
+     */
     public void onStarted();
 
+    /**
+     * 服务端启动失败时触发。
+     *
+     * @param error 异常对象
+     */
     public void onFailed(Throwable error);
 
+    /**
+     * 收到客户端消息时触发。
+     *
+     * @param stamp 通道标识
+     * @param text  NettyFrame 的 JSON 文本
+     */
     public void onMessage(String stamp, String text);
 
+    /**
+     * 客户端连接断开后触发。
+     *
+     * @param stamp 通道标识
+     */
     public void onDisconnected(String stamp);
 
+    /**
+     * 客户端连接建立后触发。
+     *
+     * @param stamp 通道标识
+     */
     public void onConnected(String stamp);
 
 }

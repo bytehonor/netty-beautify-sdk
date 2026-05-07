@@ -1,6 +1,11 @@
 package com.bytehonor.sdk.beautify.netty.common.model;
 
 /**
+ * 旧版客户端配置构建器。
+ * <p>
+ * 当前已标记废弃，保留用于兼容既有调用方。
+ * </p>
+ *
  * @author lijianqiang
  *
  */

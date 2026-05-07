@@ -13,18 +13,35 @@ import com.bytehonor.sdk.beautify.netty.common.cache.SubjectChannelCacheHolder;
 
 import io.netty.channel.ChannelId;
 
+/**
+ * subject 维度的连接数量限制器。
+ * <p>
+ * 当前实现会计算超限目标并记录日志，实际关闭连接的逻辑仍保持注释状态。
+ * </p>
+ *
+ * @author lijianqiang
+ *
+ */
 public class NettySubjectLimiter {
 
     private static final Logger LOG = LoggerFactory.getLogger(NettySubjectLimiter.class);
 
     private static final List<SubjectLimiter> LIST = new ArrayList<SubjectLimiter>();
 
+    /**
+     * 注册一个 subject 限制配置。
+     *
+     * @param limiter 限制配置
+     */
     public static void add(SubjectLimiter limiter) {
         Objects.requireNonNull(limiter, "limiter");
         Objects.requireNonNull(limiter.getSubject(), "subject");
         LIST.add(limiter);
     }
 
+    /**
+     * 对所有已注册的限制配置执行检查。
+     */
     public static void limits() {
         if (LOG.isDebugEnabled()) {
             LOG.debug("LIST size:{}", LIST.size());
@@ -34,10 +51,21 @@ public class NettySubjectLimiter {
         }
     }
 
+    /**
+     * 对指定 subject 执行限制检查。
+     *
+     * @param subject 业务主题
+     * @param limit   最大数量
+     */
     public static void limit(String subject, int limit) {
         doLimit(subject, limit);
     }
 
+    /**
+     * 对指定限制配置执行检查。
+     *
+     * @param limiter 限制配置
+     */
     public static void limit(SubjectLimiter limiter) {
         Objects.requireNonNull(limiter, "limiter");
 

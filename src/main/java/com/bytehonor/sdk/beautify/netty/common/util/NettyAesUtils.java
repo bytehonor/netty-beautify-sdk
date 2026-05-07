@@ -11,6 +11,11 @@ import org.slf4j.LoggerFactory;
 import com.bytehonor.sdk.beautify.netty.common.constant.NettyConstants;
 
 /**
+ * 字符串 AES 工具。
+ * <p>
+ * 使用 NettyConstants 中的固定算法和密钥进行加解密，结果以十六进制字符串传递。
+ * </p>
+ *
  * @author lijianqiang
  *
  */
@@ -19,7 +24,10 @@ public class NettyAesUtils {
     private static final Logger LOG = LoggerFactory.getLogger(NettyAesUtils.class);
     
     /**
-     * 加密
+     * 加密字符串。
+     *
+     * @param text 明文
+     * @return 十六进制密文，失败时返回 null
      */
     public static String encrypt(String text) {
         try {
@@ -35,7 +43,10 @@ public class NettyAesUtils {
     }
 
     /**
-     * 解密 hexStr 必须是16的倍数
+     * 解密十六进制密文，hexStr 必须是 16 的倍数。
+     *
+     * @param hexStr 十六进制密文
+     * @return 明文，失败时返回 null
      */
     public static String decrypt(String hexStr) {
         try {

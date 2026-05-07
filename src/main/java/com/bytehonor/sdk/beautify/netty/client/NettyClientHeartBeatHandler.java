@@ -10,7 +10,10 @@ import io.netty.handler.timeout.IdleState;
 import io.netty.handler.timeout.IdleStateEvent;
 
 /**
- * 用于检测channel的心跳的handler
+ * 客户端空闲事件处理器。
+ * <p>
+ * 当前仅记录 ALL_IDLE 状态，不主动关闭服务端通道。
+ * </p>
  *
  * @author lijianqiang
  *

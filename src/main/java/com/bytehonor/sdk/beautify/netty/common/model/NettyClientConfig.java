@@ -6,6 +6,11 @@ import com.bytehonor.sdk.beautify.netty.common.constant.NettyConstants;
 import com.bytehonor.sdk.beautify.netty.common.util.NettyEnvUtils;
 
 /**
+ * Netty 客户端配置。
+ * <p>
+ * 包含连接地址、SSL、线程数、连接超时和心跳间隔等参数。
+ * </p>
+ *
  * @author lijianqiang
  *
  */
@@ -15,20 +20,44 @@ public class NettyClientConfig implements Serializable {
 
     private String host;
 
+    /**
+     * 服务端端口。
+     */
     private int port;
 
+    /**
+     * 是否启用 SSL。
+     */
     private boolean ssl;
 
+    /**
+     * 是否使用 JDK SSLEngine 方式创建 SSL handler。
+     */
     private boolean sslEngine;
 
+    /**
+     * 读取 JKS 证书时使用的密码。
+     */
     private String sslPassword;
 
+    /**
+     * 客户端 EventLoop 线程数。
+     */
     private int clientThreads;
 
+    /**
+     * 连接超时时间，单位：毫秒。
+     */
     private int connectTimeoutMills;
 
+    /**
+     * 首次发送 ping 的延迟时间，单位：毫秒。
+     */
     private long pingDelayMills;
 
+    /**
+     * 连续发送 ping 的间隔时间，单位：毫秒。
+     */
     private long pingIntervalMillis;
 
     public NettyClientConfig() {
@@ -43,6 +72,13 @@ public class NettyClientConfig implements Serializable {
         this.pingIntervalMillis = 1000L * 45;
     }
 
+    /**
+     * 使用指定服务端地址创建客户端配置。
+     *
+     * @param host 服务端地址
+     * @param port 服务端端口
+     * @return 客户端配置
+     */
     public static NettyClientConfig of(String host, int port) {
         NettyClientConfig config = new NettyClientConfig();
         config.setHost(host);
