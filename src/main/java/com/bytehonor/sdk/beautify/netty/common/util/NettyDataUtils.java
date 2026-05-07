@@ -1,6 +1,6 @@
 package com.bytehonor.sdk.beautify.netty.common.util;
 
-import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 
 import org.slf4j.Logger;
@@ -23,8 +23,6 @@ public class NettyDataUtils {
 
     private static final Logger LOG = LoggerFactory.getLogger(NettyDataUtils.class);
 
-    private static final String UTF_8 = "UTF-8";
-
     /**
      * 将字符串内容构建为可发送的协议字节。
      *
@@ -34,7 +32,7 @@ public class NettyDataUtils {
     public static byte[] build(String data) {
         Objects.requireNonNull(data, "data");
 
-        return doBuild(data.getBytes(Charset.forName(UTF_8)));
+        return doBuild(data.getBytes(StandardCharsets.UTF_8));
     }
 
     /**

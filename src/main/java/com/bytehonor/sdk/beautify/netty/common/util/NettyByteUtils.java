@@ -157,10 +157,6 @@ public class NettyByteUtils {
         return value;
     }
 
-    public static void copy(byte[] src, int length, byte[] dest) {
-        copy(src, length, dest);
-    }
-
     /**
      * 复制指定范围的字节到目标数组起始位置。
      *
