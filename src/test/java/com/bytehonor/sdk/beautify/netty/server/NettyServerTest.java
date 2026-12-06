@@ -1,8 +1,8 @@
 package com.bytehonor.sdk.beautify.netty.server;
 
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import com.bytehonor.sdk.beautify.netty.common.task.NettySleeper;
 
@@ -18,7 +18,7 @@ public class NettyServerTest {
 
         NettySleeper.sleep(15000L);
 
-        assertTrue("test", true);
+        assertTrue(true, "test");
     }
 
 }

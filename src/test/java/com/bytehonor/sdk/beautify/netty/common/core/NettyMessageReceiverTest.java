@@ -1,6 +1,6 @@
 package com.bytehonor.sdk.beautify.netty.common.core;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import com.bytehonor.sdk.beautify.netty.common.model.NettyFrame;
 import com.bytehonor.sdk.beautify.netty.common.model.NettyMessage;

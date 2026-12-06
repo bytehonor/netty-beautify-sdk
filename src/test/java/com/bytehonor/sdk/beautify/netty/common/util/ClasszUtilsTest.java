@@ -1,8 +1,8 @@
 package com.bytehonor.sdk.beautify.netty.common.util;
 
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -25,6 +25,6 @@ public class ClasszUtilsTest {
             LOG.info("error", e);
         }
 
-        assertTrue("*test", isOk);
+        assertTrue(isOk, "*test");
     }
 }

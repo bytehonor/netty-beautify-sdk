@@ -1,6 +1,6 @@
 package com.bytehonor.sdk.beautify.netty.common.util;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class NettyEnvUtilsTest {
 

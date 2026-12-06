@@ -1,8 +1,8 @@
 package com.bytehonor.sdk.beautify.netty.common.util;
 
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -19,7 +19,7 @@ public class NettyAesUtilsTest {
         String decrypt = NettyAesUtils.decrypt(encrypt);
         LOG.info("解密后:({}), equals:{}, bytes:({})", decrypt, text.equals(decrypt), decrypt.getBytes());
 
-        assertTrue("test", text.equals(decrypt));
+        assertTrue(text.equals(decrypt), "test");
     }
 
     @Test

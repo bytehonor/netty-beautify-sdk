@@ -13,7 +13,8 @@ import io.netty.bootstrap.ServerBootstrap;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelOption;
 import io.netty.channel.EventLoopGroup;
-import io.netty.channel.nio.NioEventLoopGroup;
+import io.netty.channel.MultiThreadIoEventLoopGroup;
+import io.netty.channel.nio.NioIoHandler;
 import io.netty.channel.socket.nio.NioServerSocketChannel;
 import io.netty.handler.logging.LogLevel;
 import io.netty.handler.logging.LoggingHandler;
@@ -57,9 +58,10 @@ public final class NettyServer {
         ServerBootstrap bootstrap = new ServerBootstrap();
         // handler是针对bossGroup，childHandler是针对workerHandler
         // 负责连接请求
-        EventLoopGroup bossGroup = new NioEventLoopGroup(config.getBossThreads());
+        EventLoopGroup bossGroup = new MultiThreadIoEventLoopGroup(config.getBossThreads(), NioIoHandler.newFactory());
         // 负责事件响应
-        EventLoopGroup workerGroup = new NioEventLoopGroup(config.getWorkThreads());
+        EventLoopGroup workerGroup = new MultiThreadIoEventLoopGroup(config.getWorkThreads(),
+                NioIoHandler.newFactory());
         bootstrap.group(bossGroup, workerGroup);
         bootstrap.option(ChannelOption.SO_BACKLOG, NettyConstants.SO_BACKLOG); // 设置TCP缓冲区
         bootstrap.option(ChannelOption.SO_RCVBUF, NettyConstants.SO_RCVBUF); // 接收客户端信息的最大长度

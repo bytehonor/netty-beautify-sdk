@@ -1,8 +1,8 @@
 package com.bytehonor.sdk.beautify.netty.common.cache;
 
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -63,7 +63,7 @@ public class SubjectChannelCacheHolderTest {
         int size = SubjectChannelCacheHolder.list(SUBJECT).size();
         LOG.info("final size:{}", size);
 
-        assertTrue("test", size == 101);
+        assertTrue(size == 101, "test");
     }
 
 }

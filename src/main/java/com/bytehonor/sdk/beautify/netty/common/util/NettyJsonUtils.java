@@ -1,18 +1,13 @@
 package com.bytehonor.sdk.beautify.netty.common.util;
 
-import java.util.List;
 import java.util.Objects;
-import java.util.concurrent.ConcurrentHashMap;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.type.CollectionType;
-import com.fasterxml.jackson.databind.type.TypeFactory;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Jackson JSON 工具。
@@ -23,19 +18,26 @@ import com.fasterxml.jackson.databind.type.TypeFactory;
  * @author lijianqiang
  *
  */
-public class NettyJsonUtils {
+public final class NettyJsonUtils {
 
     private static final Logger LOG = LoggerFactory.getLogger(NettyJsonUtils.class);
 
-    private static final ObjectMapper JACKSON_MAPPER = new ObjectMapper();
+    private final JsonMapper mapper;
 
-    private static final TypeFactory FACTORY = JACKSON_MAPPER.getTypeFactory();
+    private NettyJsonUtils() {
+        mapper = JsonMapper.builder().disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES).build();
+    }
 
-    private static final ConcurrentHashMap<String, CollectionType> TYPES = new ConcurrentHashMap<String, CollectionType>(
-            1024);
+    private static class LazyHolder {
+        private static NettyJsonUtils SINGLE = new NettyJsonUtils();
+    }
 
-    static {
-        JACKSON_MAPPER.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
+    private static NettyJsonUtils self() {
+        return LazyHolder.SINGLE;
+    }
+
+    private static JsonMapper mapper() {
+        return self().mapper;
     }
 
     /**
@@ -50,7 +52,7 @@ public class NettyJsonUtils {
         Objects.requireNonNull(json, "json");
         Objects.requireNonNull(valueType, "valueType");
         try {
-            return JACKSON_MAPPER.readValue(json, valueType);
+            return mapper().readValue(json, valueType);
         } catch (Exception e) {
             LOG.error("json:{}, error", json, e);
             throw new RuntimeException(e);
@@ -69,49 +71,11 @@ public class NettyJsonUtils {
         Objects.requireNonNull(json, "json");
         Objects.requireNonNull(valueTypeRef, "valueTypeRef");
         try {
-            return JACKSON_MAPPER.readValue(json, valueTypeRef);
+            return mapper().readValue(json, valueTypeRef);
         } catch (Exception e) {
             LOG.error("json:{}, error", json, e);
             throw new RuntimeException(e);
         }
-    }
-
-    /**
-     * 将 JSON 数组反序列化为指定元素类型的列表。
-     *
-     * @param json      JSON 数组文本
-     * @param valueType 元素类型
-     * @param <T>       元素类型
-     * @return 元素列表
-     */
-    public static <T> List<T> fromListJson(String json, Class<T> valueType) {
-        Objects.requireNonNull(json, "json");
-        Objects.requireNonNull(valueType, "valueType");
-        try {
-            CollectionType ct = listType(valueType);
-            return JACKSON_MAPPER.readValue(json, ct);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    /**
-     * 获取指定元素类型的 List 集合类型定义。
-     *
-     * @param valueType 元素类型
-     * @return Jackson 集合类型定义
-     */
-    public static CollectionType listType(Class<?> valueType) {
-        Objects.requireNonNull(valueType, "valueType");
-        CollectionType ct = TYPES.get(valueType.getName());
-        if (ct != null) {
-            return ct;
-        }
-        ct = FACTORY.constructCollectionType(List.class, valueType);
-        if (ct != null) {
-            TYPES.put(valueType.getName(), ct);
-        }
-        return ct;
     }
 
     /**
@@ -123,8 +87,8 @@ public class NettyJsonUtils {
     public static String toJson(Object value) {
         Objects.requireNonNull(value, "value");
         try {
-            return JACKSON_MAPPER.writeValueAsString(value);
-        } catch (JsonProcessingException e) {
+            return mapper().writeValueAsString(value);
+        } catch (Exception e) {
             LOG.error("toJson", e);
             throw new RuntimeException(e);
         }
