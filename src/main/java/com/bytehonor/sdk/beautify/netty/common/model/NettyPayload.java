@@ -65,7 +65,7 @@ public class NettyPayload implements Serializable {
      * @param <T>       目标类型
      * @return 反序列化后的业务对象
      */
-    public <T> T reflect(Class<T> valueType) {
+    public <T> T toObject(Class<T> valueType) {
         Objects.requireNonNull(valueType, "valueType");
         if (Objects.equals(subject, valueType.getName()) == false) {
             throw new NettyBeautifyException("subject not match: " + subject + " != " + valueType.getName());

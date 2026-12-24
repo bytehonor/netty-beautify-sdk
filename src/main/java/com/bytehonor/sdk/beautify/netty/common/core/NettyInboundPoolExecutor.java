@@ -102,8 +102,8 @@ public class NettyInboundPoolExecutor {
         } else {
             try {
                 Channel channel = StampChannelHolder.get(stamp);
-                LOG.error("doMessage unknown msg:{}, stamp:{}, {}", NettyChannelUtils.remarkMsg(msg), stamp,
-                        NettyChannelUtils.remarkChannel(channel));
+                LOG.error("doMessage unknown msg:{}, stamp:{}, {}", NettyChannelUtils.describeMessage(msg), stamp,
+                        NettyChannelUtils.describeChannel(channel));
             } finally {
                 ReferenceCountUtil.release(msg);
             }

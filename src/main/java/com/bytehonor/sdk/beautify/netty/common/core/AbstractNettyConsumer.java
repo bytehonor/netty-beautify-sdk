@@ -21,7 +21,7 @@ public abstract class AbstractNettyConsumer<T> implements NettyConsumer {
 
     @Override
     public final void consume(String stamp, NettyPayload payload) {
-        process(stamp, payload.reflect(target()));
+        process(stamp, payload.toObject(target()));
     }
 
     /**

@@ -61,7 +61,7 @@ public class NettyChannelUtils {
      * @param channel Netty 通道
      * @return 通道描述文本
      */
-    public static String remarkChannel(Channel channel) {
+    public static String describeChannel(Channel channel) {
         StringBuilder sb = new StringBuilder();
         sb.append("remoteAddress:").append(remoteAddress(channel));
         if (channel != null) {
@@ -76,7 +76,7 @@ public class NettyChannelUtils {
      * @param msg 入站消息对象
      * @return 消息描述文本
      */
-    public static String remarkMsg(Object msg) {
+    public static String describeMessage(Object msg) {
         if (msg == null) {
             return "null";
         }

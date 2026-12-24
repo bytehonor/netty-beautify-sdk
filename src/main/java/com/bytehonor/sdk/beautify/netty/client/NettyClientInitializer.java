@@ -38,6 +38,6 @@ public class NettyClientInitializer extends ChannelInitializer<SocketChannel> {
                 config.getAllIdleSeconds()));
         pipeline.addLast(new NettyLengthFrameDecoder());
         pipeline.addLast(new NettyClientInboundHandler(stamp, handler));
-        pipeline.addLast(new NettyClientHeartBeatHandler());
+        pipeline.addLast(new NettyClientHeartbeatHandler());
     }
 }

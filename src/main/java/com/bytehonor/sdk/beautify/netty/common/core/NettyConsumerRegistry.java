@@ -11,19 +11,19 @@ import org.slf4j.LoggerFactory;
 /**
  * NettyConsumer 注册表。
  * <p>
- * 使用 subject 作为 key，供 NettyMessageReceiver 分发 payload，支持运行期并发读取。
+ * 使用 subject 作为 key，供 NettyMessageDispatcher 分发 payload，支持运行期并发读取。
  * </p>
  *
  * @author lijianqiang
  *
  */
-public class NettyConsumerFactory {
+public class NettyConsumerRegistry {
 
-    private static final Logger LOG = LoggerFactory.getLogger(NettyConsumerFactory.class);
+    private static final Logger LOG = LoggerFactory.getLogger(NettyConsumerRegistry.class);
 
     private final ConcurrentHashMap<String, NettyConsumer> map;
 
-    public NettyConsumerFactory() {
+    public NettyConsumerRegistry() {
         this.map = new ConcurrentHashMap<String, NettyConsumer>();
     }
 

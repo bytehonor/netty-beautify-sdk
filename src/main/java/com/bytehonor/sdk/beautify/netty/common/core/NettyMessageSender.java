@@ -7,7 +7,7 @@ import org.slf4j.LoggerFactory;
 
 import com.bytehonor.sdk.beautify.netty.common.cache.StampChannelHolder;
 import com.bytehonor.sdk.beautify.netty.common.exception.NettyBeautifyException;
-import com.bytehonor.sdk.beautify.netty.common.model.NettyFrame;
+import com.bytehonor.sdk.beautify.netty.common.model.NettyMessage;
 import com.bytehonor.sdk.beautify.netty.common.model.NettyPayload;
 import com.bytehonor.sdk.beautify.netty.common.util.NettyFrameCodec;
 
@@ -39,7 +39,7 @@ public final class NettyMessageSender {
      */
     public static void ping(String stamp) {
         Objects.requireNonNull(stamp, "stamp");
-        doSendFrame(stamp, NettyFrame.ping());
+        doSendMessage(stamp, NettyMessage.ping());
     }
 
     /**
@@ -49,7 +49,7 @@ public final class NettyMessageSender {
      */
     public static void pong(String stamp) {
         Objects.requireNonNull(stamp, "stamp");
-        doSendFrame(stamp, NettyFrame.pong());
+        doSendMessage(stamp, NettyMessage.pong());
     }
 
     /**
@@ -61,7 +61,7 @@ public final class NettyMessageSender {
     public static void send(String stamp, NettyPayload payload) {
         Objects.requireNonNull(stamp, "stamp");
         Objects.requireNonNull(payload, "payload");
-        doSendFrame(stamp, NettyFrame.payload(payload));
+        doSendMessage(stamp, NettyMessage.payload(payload));
     }
 
     /**
@@ -80,7 +80,7 @@ public final class NettyMessageSender {
         }
     }
 
-    private static void doSendFrame(String stamp, NettyFrame frame) {
+    private static void doSendMessage(String stamp, NettyMessage frame) {
         Channel channel = StampChannelHolder.get(stamp);
         if (channel == null) {
             throw new NettyBeautifyException("channel not exist, stamp:" + stamp);

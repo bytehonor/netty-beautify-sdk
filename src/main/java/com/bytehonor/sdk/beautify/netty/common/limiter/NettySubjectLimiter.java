@@ -102,7 +102,7 @@ public class NettySubjectLimiter {
                 Channel channel = ChannelCacheHolder.get(target);
                 if (channel != null) {
                     LOG.info("close overlimit channel, subject:{}, channel:{}", subject,
-                            NettyChannelUtils.remarkChannel(channel));
+                            NettyChannelUtils.describeChannel(channel));
                     channel.close();
                 }
             } catch (Exception e) {

@@ -5,7 +5,7 @@ import com.bytehonor.sdk.beautify.netty.common.model.NettyPayload;
 /**
  * 业务载荷消费者。
  * <p>
- * subject 用于和 NettyFrame.subject 匹配，consume 处理反序列化前的 NettyPayload。
+ * subject 用于和 NettyMessage.subject 匹配，consume 处理反序列化前的 NettyPayload。
  * </p>
  *
  * @author lijianqiang

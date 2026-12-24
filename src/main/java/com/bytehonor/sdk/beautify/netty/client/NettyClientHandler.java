@@ -3,7 +3,7 @@ package com.bytehonor.sdk.beautify.netty.client;
 /**
  * 客户端生命周期和消息回调接口。
  * <p>
- * stamp 是客户端连接的通道标识，text 是 NettyFrame 的 JSON 文本。
+ * stamp 是客户端连接的通道标识，text 是 NettyMessage 的 JSON 文本。
  * </p>
  *
  * @author lijianqiang
@@ -38,7 +38,7 @@ public interface NettyClientHandler {
      * 收到服务端消息时触发。
      *
      * @param stamp 通道标识
-     * @param text  NettyFrame 的 JSON 文本
+     * @param text  NettyMessage 的 JSON 文本
      */
     public void onMessage(String stamp, String text);
 }

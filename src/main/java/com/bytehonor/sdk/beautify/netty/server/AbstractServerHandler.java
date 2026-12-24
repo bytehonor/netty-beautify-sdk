@@ -1,13 +1,12 @@
 package com.bytehonor.sdk.beautify.netty.server;
 
 import com.bytehonor.sdk.beautify.netty.common.core.NettyConsumer;
-import com.bytehonor.sdk.beautify.netty.common.core.NettyMessageReceiver;
-import com.bytehonor.sdk.beautify.netty.common.model.NettyMessage;
+import com.bytehonor.sdk.beautify.netty.common.core.NettyMessageDispatcher;
 
 /**
  * 服务端回调基类。
  * <p>
- * 默认将原始文本消息交给 NettyMessageReceiver，并支持注册按 subject 分发的消费者。
+ * 默认将原始文本消息交给 NettyMessageDispatcher，并支持注册按 subject 分发的消费者。
  * </p>
  *
  * @author lijianqiang
@@ -15,21 +14,21 @@ import com.bytehonor.sdk.beautify.netty.common.model.NettyMessage;
  */
 public abstract class AbstractServerHandler implements NettyServerHandler {
 
-    private final NettyMessageReceiver receiver;
+    private final NettyMessageDispatcher dispatcher;
 
     public AbstractServerHandler() {
-        this.receiver = new NettyMessageReceiver();
+        this.dispatcher = new NettyMessageDispatcher();
     }
 
     /**
-     * 处理客户端消息文本，并按 NettyFrame.method 分发。
+     * 处理客户端消息文本，并按 NettyMessage.method 分发。
      *
      * @param stamp 通道标识
-     * @param text  NettyFrame 的 JSON 文本
+     * @param text  NettyMessage 的 JSON 文本
      */
     @Override
     public final void onMessage(String stamp, String text) {
-        this.receiver.onMessage(NettyMessage.of(stamp, text));
+        this.dispatcher.onMessage(stamp, text);
     }
 
     /**
@@ -38,6 +37,6 @@ public abstract class AbstractServerHandler implements NettyServerHandler {
      * @param consumer 按 subject 消费 payload 的消费者
      */
     public final void addConsumer(NettyConsumer consumer) {
-        this.receiver.addConsumer(consumer);
+        this.dispatcher.addConsumer(consumer);
     }
 }
