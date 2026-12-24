@@ -11,7 +11,7 @@ import com.bytehonor.sdk.beautify.netty.common.cache.TestChannel;
 
 import io.netty.channel.embedded.EmbeddedChannel;
 
-public class NettySubjectLimiterTest {
+public class SubjectLimiterRegistryTest {
 
     @Test
     public void testLimitClosesOverflowChannel() {
@@ -23,12 +23,12 @@ public class NettySubjectLimiterTest {
         SubjectChannelCacheHolder.put(subject, channel1.id());
         SubjectChannelCacheHolder.put(subject, channel2.id());
 
-        NettySubjectLimiter.limit(subject, 1);
+        SubjectLimiterRegistry.limit(subject, 1);
         int openCount = (channel1.isOpen() ? 1 : 0) + (channel2.isOpen() ? 1 : 0);
         assertTrue(openCount == 1);
         assertTrue(SubjectChannelCacheHolder.list(subject).size() == 1);
 
-        NettySubjectLimiter.limit(subject, 0);
+        SubjectLimiterRegistry.limit(subject, 0);
         assertFalse(channel1.isOpen() || channel2.isOpen());
         assertTrue(SubjectChannelCacheHolder.list(subject).isEmpty());
     }

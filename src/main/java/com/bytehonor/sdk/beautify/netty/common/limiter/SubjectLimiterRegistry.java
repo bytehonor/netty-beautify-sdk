@@ -25,11 +25,23 @@ import io.netty.channel.ChannelId;
  * @author lijianqiang
  *
  */
-public class NettySubjectLimiter {
+public final class SubjectLimiterRegistry {
 
-    private static final Logger LOG = LoggerFactory.getLogger(NettySubjectLimiter.class);
+    private static final Logger LOG = LoggerFactory.getLogger(SubjectLimiterRegistry.class);
 
-    private static final List<SubjectLimiter> LIST = new CopyOnWriteArrayList<SubjectLimiter>();
+    private final List<SubjectLimiter> limiters;
+
+    private SubjectLimiterRegistry() {
+        this.limiters = new CopyOnWriteArrayList<SubjectLimiter>();
+    }
+
+    private static class LazyHolder {
+        private static SubjectLimiterRegistry SINGLE = new SubjectLimiterRegistry();
+    }
+
+    public static SubjectLimiterRegistry self() {
+        return LazyHolder.SINGLE;
+    }
 
     /**
      * 注册一个 subject 限制配置。
@@ -40,7 +52,7 @@ public class NettySubjectLimiter {
         Objects.requireNonNull(limiter, "limiter");
         Objects.requireNonNull(limiter.getSubject(), "subject");
         validateLimit(limiter.getLimit());
-        LIST.add(limiter);
+        self().limiters.add(limiter);
     }
 
     /**
@@ -48,9 +60,9 @@ public class NettySubjectLimiter {
      */
     public static void limits() {
         if (LOG.isDebugEnabled()) {
-            LOG.debug("LIST size:{}", LIST.size());
+            LOG.debug("LIST size:{}", self().limiters.size());
         }
-        for (SubjectLimiter limiter : LIST) {
+        for (SubjectLimiter limiter : self().limiters) {
             doLimit(limiter.getSubject(), limiter.getLimit());
         }
     }
