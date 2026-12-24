@@ -84,7 +84,7 @@ public final class NettyServer implements AutoCloseable {
     private Thread makeThread() {
         Thread thread = new Thread(new NettyTask() {
             @Override
-            public void runInSafe() {
+            public void handle() {
                 doStart();
             }
         });

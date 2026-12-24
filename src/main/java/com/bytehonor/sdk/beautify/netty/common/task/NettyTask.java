@@ -19,7 +19,7 @@ public abstract class NettyTask implements Runnable {
     @Override
     public final void run() {
         try {
-            runInSafe();
+            handle();
         } catch (Exception e) {
             LOG.error("NettyTask error, task:{}", getClass().getSimpleName(), e);
         }
@@ -28,5 +28,5 @@ public abstract class NettyTask implements Runnable {
     /**
      * 子类实际执行逻辑，抛出的异常会被 run() 捕获并记录。
      */
-    public abstract void runInSafe();
+    public abstract void handle();
 }

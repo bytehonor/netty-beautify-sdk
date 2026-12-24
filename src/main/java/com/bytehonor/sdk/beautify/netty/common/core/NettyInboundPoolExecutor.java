@@ -82,7 +82,7 @@ public class NettyInboundPoolExecutor {
         try {
             add(new NettyTask() {
                 @Override
-                public void runInSafe() {
+                public void handle() {
                     doMessage(stamp, msg, consumer);
                 }
             });

@@ -46,10 +46,10 @@ public final class NettyMessageDispatcher {
             LOG.warn("message text null, stamp:{}", stamp);
             return;
         }
-        handle(stamp, text);
+        handleText(stamp, text);
     }
 
-    private void handle(String stamp, String text) {
+    private void handleText(String stamp, String text) {
         final NettyMessage message = NettyMessage.fromJson(text);
         if (LOG.isDebugEnabled()) {
             LOG.debug("process method:{}, subject:{}, stamp:{}", message.getMethod(), message.getSubject(), stamp);

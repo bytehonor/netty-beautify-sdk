@@ -123,7 +123,7 @@ public class NettyClient implements AutoCloseable {
     private void keepAlive() {
         keepAliveFuture = NettyTaskScheduler.schedule(new NettyTask() {
             @Override
-            public void runInSafe() {
+            public void handle() {
                 if (closed.get()) {
                     return;
                 }
