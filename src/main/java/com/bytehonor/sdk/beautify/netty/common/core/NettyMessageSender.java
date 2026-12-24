@@ -86,11 +86,11 @@ public final class NettyMessageSender {
             throw new NettyBeautifyException("channel not exist, stamp:" + stamp);
         }
         if (channel.isActive() == false) {
-            LOG.debug("send bytes failed, stamp:{} is not active", stamp);
+            LOG.debug("send message failed, stamp:{} is not active", stamp);
             throw new NettyBeautifyException("channel is not active");
         }
         if (channel.isOpen() == false) {
-            LOG.debug("send bytes failed, stamp:{} is not open", stamp);
+            LOG.debug("send message failed, stamp:{} is not open", stamp);
             throw new NettyBeautifyException("channel is not open");
         }
 
@@ -102,7 +102,7 @@ public final class NettyMessageSender {
         ChannelFuture future = channel.writeAndFlush(buf);
         future.addListener(f -> {
             if (f.isSuccess() == false) {
-                LOG.error("write frame failed, stamp:{}, method:{}", stamp, message.getMethod(), f.cause());
+                LOG.error("write message failed, stamp:{}, method:{}", stamp, message.getMethod(), f.cause());
                 if (channel.isOpen()) {
                     channel.close();
                 }
