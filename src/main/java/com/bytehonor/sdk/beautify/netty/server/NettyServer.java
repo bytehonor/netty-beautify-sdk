@@ -1,6 +1,9 @@
 package com.bytehonor.sdk.beautify.netty.server;
 
 import java.net.InetSocketAddress;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -8,6 +11,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.bytehonor.sdk.beautify.netty.common.constant.NettyConstants;
+import com.bytehonor.sdk.beautify.netty.common.core.NettyConsumer;
 import com.bytehonor.sdk.beautify.netty.common.exception.NettyBeautifyException;
 import com.bytehonor.sdk.beautify.netty.common.model.NettyServerConfig;
 import com.bytehonor.sdk.beautify.netty.common.task.NettyTask;
@@ -185,21 +189,84 @@ public final class NettyServer implements AutoCloseable {
      */
     public static final class Builder {
         private final NettyServerConfig config;
+        private final List<NettyConsumer> consumers = new ArrayList<NettyConsumer>();
         private NettyServerHandler handler;
+        private NettyServerListener listener;
 
         private Builder(int port) {
             this.config = NettyServerConfig.of(port);
-            this.handler = new DefaultNettyServerHandler();
         }
 
         /**
-         * 设置服务端事件回调。
+         * 设置服务端生命周期监听器。
+         * <p>
+         * 与 {@link #handler(NettyServerHandler)} 互斥；业务消息请通过
+         * {@link #consumer(NettyConsumer)} 或 {@link #consumers(Collection)} 显式注册。
+         * </p>
+         *
+         * 20261224
+         *
+         * @param listener 服务端生命周期监听器
+         * @return 当前构建器
+         */
+        public Builder listener(NettyServerListener listener) {
+            ensureManagedMode("listener");
+            this.listener = Objects.requireNonNull(listener, "listener");
+            return this;
+        }
+
+        /**
+         * 显式注册一个业务消费者。
+         * <p>
+         * 与 {@link #handler(NettyServerHandler)} 互斥；同一 subject 重复注册会在构建时报错。
+         * </p>
+         *
+         * 20261224
+         *
+         * @param consumer 按 subject 消费 payload 的消费者
+         * @return 当前构建器
+         */
+        public Builder consumer(NettyConsumer consumer) {
+            ensureManagedMode("consumer");
+            this.consumers.add(Objects.requireNonNull(consumer, "consumer"));
+            return this;
+        }
+
+        /**
+         * 批量显式注册业务消费者，保持传入顺序。
+         *
+         * 20261224
+         *
+         * @param consumers 消费者集合
+         * @return 当前构建器
+         */
+        public Builder consumers(Collection<NettyConsumer> consumers) {
+            ensureManagedMode("consumers");
+            Objects.requireNonNull(consumers, "consumers");
+            for (NettyConsumer consumer : consumers) {
+                Objects.requireNonNull(consumer, "consumer");
+            }
+            this.consumers.addAll(consumers);
+            return this;
+        }
+
+        /**
+         * 设置完整的服务端回调处理器。
+         * <p>
+         * 兼容旧用法，与 {@link #listener(NettyServerListener)}、{@link #consumer(NettyConsumer)}、
+         * {@link #consumers(Collection)} 互斥。
+         * </p>
          *
          * @param handler 服务端回调处理器
          * @return 当前构建器
          */
         public Builder handler(NettyServerHandler handler) {
-            this.handler = Objects.requireNonNull(handler, "handler");
+            Objects.requireNonNull(handler, "handler");
+            if (listener != null || consumers.isEmpty() == false) {
+                throw new IllegalStateException(
+                        "handler cannot be combined with listener or consumers, use listener/consumer style");
+            }
+            this.handler = handler;
             return this;
         }
 
@@ -237,7 +304,31 @@ public final class NettyServer implements AutoCloseable {
          * @return Netty 服务端
          */
         public NettyServer build() {
-            return new NettyServer(config, handler);
+            NettyServerHandler resolved = this.handler;
+            if (resolved == null) {
+                NettyServerListener target = this.listener == null ? new DefaultNettyServerListener() : this.listener;
+                resolved = new NettyServerListenerAdapter(target, consumers);
+            }
+            return new NettyServer(config, resolved);
+        }
+
+        /**
+         * 一步构建并启动服务端（等价于 build().start()）。
+         *
+         * 20261224
+         *
+         * @return 已启动的 Netty 服务端
+         */
+        public NettyServer start() {
+            NettyServer server = build();
+            server.start();
+            return server;
+        }
+
+        private void ensureManagedMode(String method) {
+            if (handler != null) {
+                throw new IllegalStateException(method + " cannot be combined with handler, use one style");
+            }
         }
     }
 }

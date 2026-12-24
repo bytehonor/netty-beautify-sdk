@@ -36,7 +36,9 @@ public class NettyConsumerRegistry {
     }
 
     /**
-     * 注册消费者，后注册的同 subject 消费者会覆盖旧值。
+     * 注册消费者，同一 subject 重复注册会立即抛出异常，避免多个消费者争抢同一 subject。
+     *
+     * 20261224
      *
      * @param consumer 业务消费者
      */
@@ -47,12 +49,11 @@ public class NettyConsumerRegistry {
         if (subject.isEmpty()) {
             throw new IllegalArgumentException("subject must not be empty");
         }
-        NettyConsumer old = map.put(subject, consumer);
+        NettyConsumer old = map.putIfAbsent(subject, consumer);
         if (old != null) {
-            LOG.warn("consumer replaced, subject:{}", subject);
-        } else {
-            LOG.info("consumer registered, subject:{}", subject);
+            throw new IllegalStateException("consumer already registered, subject:" + subject);
         }
+        LOG.info("consumer registered, subject:{}", subject);
     }
 
     /**

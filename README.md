@@ -19,3 +19,56 @@ check  = sum(length.bytes + data.bytes)
 ```
 
 see `doc/README.md` for protocol v0 details.
+
+## explicit usage
+
+### client
+
+```java
+NettyClient client = NettyClient.builder("127.0.0.1", 90)
+    .listener(new NettyClientListener() {
+        @Override
+        public void onOpen(String stamp) {
+            NettyMessageSender.send(stamp, NettyPayload.of("hello"));
+        }
+    })
+    .consumer(new AbstractNettyConsumer<SubscribeResponse>() {
+        @Override
+        public Class<SubscribeResponse> target() {
+            return SubscribeResponse.class;
+        }
+
+        @Override
+        public void process(String stamp, SubscribeResponse target) {
+            // handle payload
+        }
+    })
+    .build();
+client.run(); // or builder.start()
+```
+
+### server
+
+```java
+NettyServer server = NettyServer.builder(85)
+    .listener(new NettyServerListener() {
+        @Override
+        public void onConnected(String stamp) {
+        }
+    })
+    .consumer(new AbstractNettyConsumer<SubscribeRequest>() {
+        @Override
+        public Class<SubscribeRequest> target() {
+            return SubscribeRequest.class;
+        }
+
+        @Override
+        public void process(String stamp, SubscribeRequest target) {
+            // handle payload
+        }
+    })
+    .build();
+server.start(); // or builder.start()
+```
+
+`handler(...)` remains available for full control and cannot be mixed with `listener(...)` / `consumer(...)`.
