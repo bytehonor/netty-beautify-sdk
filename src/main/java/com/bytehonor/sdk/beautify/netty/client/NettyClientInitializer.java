@@ -17,7 +17,7 @@ import io.netty.channel.socket.SocketChannel;
  * @author lijianqiang
  *
  */
-public class NettyClientInitializer extends ChannelInitializer<SocketChannel> {
+class NettyClientInitializer extends ChannelInitializer<SocketChannel> {
 
     private final String stamp;
 

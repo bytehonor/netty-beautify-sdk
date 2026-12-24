@@ -17,7 +17,7 @@ import io.netty.channel.socket.SocketChannel;
  * @author lijianqiang
  *
  */
-public class NettyServerInitializer extends ChannelInitializer<SocketChannel> {
+class NettyServerInitializer extends ChannelInitializer<SocketChannel> {
 
     private final NettyServerConfig config;
 

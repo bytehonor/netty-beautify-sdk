@@ -1,7 +1,7 @@
 package com.bytehonor.sdk.beautify.netty.client;
 
 /**
- * 客户端生命周期和消息回调接口。
+ * 客户端内部管道回调接口，仅供 SDK 内部适配器与 InboundHandler 使用，不对外暴露。
  * <p>
  * stamp 是客户端连接的通道标识，text 是 NettyMessage 的 JSON 文本。
  * </p>
@@ -9,7 +9,7 @@ package com.bytehonor.sdk.beautify.netty.client;
  * @author lijianqiang
  *
  */
-public interface NettyClientHandler {
+interface NettyClientHandler {
 
     /**
      * 客户端连接建立后触发。

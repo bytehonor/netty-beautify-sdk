@@ -12,7 +12,7 @@ public class NettyClientTest {
     private static final Logger LOG = LoggerFactory.getLogger(NettyClientTest.class);
 
     public static void main(String[] args) {
-        NettyClient client = NettyClient.builder("www.bytehonor.com", 95).handler(new NettyClientHandler() {
+        NettyClient client = NettyClient.builder("www.bytehonor.com", 95).listener(new NettyClientListener() {
 
             @Override
             public void onOpen(String stamp) {
@@ -28,11 +28,6 @@ public class NettyClientTest {
             @Override
             public void onError(String stamp, Throwable error) {
                 LOG.error("onError", error);
-            }
-
-            @Override
-            public void onMessage(String stamp, String text) {
-                LOG.info("onMessage, stamp:{}, text:{}", stamp, text);
             }
 
         }).build();

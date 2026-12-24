@@ -190,7 +190,6 @@ public final class NettyServer implements AutoCloseable {
     public static final class Builder {
         private final NettyServerConfig config;
         private final List<NettyConsumer> consumers = new ArrayList<NettyConsumer>();
-        private NettyServerHandler handler;
         private NettyServerListener listener;
 
         private Builder(int port) {
@@ -198,11 +197,8 @@ public final class NettyServer implements AutoCloseable {
         }
 
         /**
-         * 设置服务端生命周期监听器。
-         * <p>
-         * 与 {@link #handler(NettyServerHandler)} 互斥；业务消息请通过
+         * 设置服务端生命周期监听器，业务消息通过
          * {@link #consumer(NettyConsumer)} 或 {@link #consumers(Collection)} 显式注册。
-         * </p>
          *
          * 20261224
          *
@@ -210,16 +206,12 @@ public final class NettyServer implements AutoCloseable {
          * @return 当前构建器
          */
         public Builder listener(NettyServerListener listener) {
-            ensureManagedMode("listener");
             this.listener = Objects.requireNonNull(listener, "listener");
             return this;
         }
 
         /**
-         * 显式注册一个业务消费者。
-         * <p>
-         * 与 {@link #handler(NettyServerHandler)} 互斥；同一 subject 重复注册会在构建时报错。
-         * </p>
+         * 显式注册一个业务消费者，同一 subject 重复注册会在构建时报错。
          *
          * 20261224
          *
@@ -227,7 +219,6 @@ public final class NettyServer implements AutoCloseable {
          * @return 当前构建器
          */
         public Builder consumer(NettyConsumer consumer) {
-            ensureManagedMode("consumer");
             this.consumers.add(Objects.requireNonNull(consumer, "consumer"));
             return this;
         }
@@ -241,32 +232,11 @@ public final class NettyServer implements AutoCloseable {
          * @return 当前构建器
          */
         public Builder consumers(Collection<NettyConsumer> consumers) {
-            ensureManagedMode("consumers");
             Objects.requireNonNull(consumers, "consumers");
             for (NettyConsumer consumer : consumers) {
                 Objects.requireNonNull(consumer, "consumer");
             }
             this.consumers.addAll(consumers);
-            return this;
-        }
-
-        /**
-         * 设置完整的服务端回调处理器。
-         * <p>
-         * 兼容旧用法，与 {@link #listener(NettyServerListener)}、{@link #consumer(NettyConsumer)}、
-         * {@link #consumers(Collection)} 互斥。
-         * </p>
-         *
-         * @param handler 服务端回调处理器
-         * @return 当前构建器
-         */
-        public Builder handler(NettyServerHandler handler) {
-            Objects.requireNonNull(handler, "handler");
-            if (listener != null || consumers.isEmpty() == false) {
-                throw new IllegalStateException(
-                        "handler cannot be combined with listener or consumers, use listener/consumer style");
-            }
-            this.handler = handler;
             return this;
         }
 
@@ -304,11 +274,8 @@ public final class NettyServer implements AutoCloseable {
          * @return Netty 服务端
          */
         public NettyServer build() {
-            NettyServerHandler resolved = this.handler;
-            if (resolved == null) {
-                NettyServerListener target = this.listener == null ? new DefaultNettyServerListener() : this.listener;
-                resolved = new NettyServerListenerAdapter(target, consumers);
-            }
+            NettyServerListener target = this.listener == null ? new DefaultNettyServerListener() : this.listener;
+            NettyServerHandler resolved = new NettyServerListenerAdapter(target, consumers);
             return new NettyServer(config, resolved);
         }
 
@@ -323,12 +290,6 @@ public final class NettyServer implements AutoCloseable {
             NettyServer server = build();
             server.start();
             return server;
-        }
-
-        private void ensureManagedMode(String method) {
-            if (handler != null) {
-                throw new IllegalStateException(method + " cannot be combined with handler, use one style");
-            }
         }
     }
 }

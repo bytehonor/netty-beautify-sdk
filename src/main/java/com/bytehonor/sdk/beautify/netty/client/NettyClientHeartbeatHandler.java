@@ -17,7 +17,7 @@ import io.netty.handler.timeout.IdleStateEvent;
  * @author lijianqiang
  *
  */
-public class NettyClientHeartbeatHandler extends ChannelInboundHandlerAdapter {
+class NettyClientHeartbeatHandler extends ChannelInboundHandlerAdapter {
 
     private static final Logger LOG = LoggerFactory.getLogger(NettyClientHeartbeatHandler.class);
 

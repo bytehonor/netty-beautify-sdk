@@ -3,13 +3,13 @@ package com.bytehonor.sdk.beautify.netty;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.bytehonor.sdk.beautify.netty.client.AbstractClientHandler;
 import com.bytehonor.sdk.beautify.netty.client.NettyClient;
+import com.bytehonor.sdk.beautify.netty.client.NettyClientListener;
 import com.bytehonor.sdk.beautify.netty.common.core.NettyMessageSender;
 import com.bytehonor.sdk.beautify.netty.common.model.NettyPayload;
 import com.bytehonor.sdk.beautify.netty.common.task.NettySleeper;
-import com.bytehonor.sdk.beautify.netty.server.AbstractServerHandler;
 import com.bytehonor.sdk.beautify.netty.server.NettyServer;
+import com.bytehonor.sdk.beautify.netty.server.NettyServerListener;
 
 public class NettyDemo {
 
@@ -21,7 +21,7 @@ public class NettyDemo {
 
         NettySleeper.sleep(1000L * 5);
 
-        NettyClient client = NettyClient.builder("127.0.0.1", 85).handler(new AbstractClientHandler() {
+        NettyClient client = NettyClient.builder("127.0.0.1", 85).listener(new NettyClientListener() {
 
             @Override
             public void onOpen(String stamp) {
@@ -45,18 +45,11 @@ public class NettyDemo {
 
         NettySleeper.sleep(1000L * 15);
 
-//        try {
-//            LOG.info("client.run() again");
-//            client.run();
-//        } catch (Exception e) {
-//            LOG.error("error", e);
-//        }
-
         NettySleeper.sleep(1000L * 600);
     }
 
     private static void startServer() {
-        NettyServer server = NettyServer.builder(85).handler(new AbstractServerHandler() {
+        NettyServer server = NettyServer.builder(85).listener(new NettyServerListener() {
 
             @Override
             public void onStarted() {
@@ -67,11 +60,6 @@ public class NettyDemo {
             public void onFailed(Throwable error) {
                 LOG.error("Server onFailed", error);
             }
-
-//            @Override
-//            public void onMessage(NettyMessage message) {
-//                LOG.info("Server onMessage text:{}, stamp:{}", message.getText(), message.getStamp());
-//            }
 
             @Override
             public void onDisconnected(String stamp) {

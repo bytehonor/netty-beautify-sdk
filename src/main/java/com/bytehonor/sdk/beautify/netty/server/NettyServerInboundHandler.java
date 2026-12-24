@@ -24,7 +24,7 @@ import io.netty.channel.ChannelInboundHandlerAdapter;
  * @author lijianqiang
  *
  */
-public class NettyServerInboundHandler extends ChannelInboundHandlerAdapter {
+class NettyServerInboundHandler extends ChannelInboundHandlerAdapter {
 
     private static final Logger LOG = LoggerFactory.getLogger(NettyServerInboundHandler.class);
 

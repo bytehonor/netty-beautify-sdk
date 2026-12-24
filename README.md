@@ -71,4 +71,4 @@ NettyServer server = NettyServer.builder(85)
 server.start(); // or builder.start()
 ```
 
-`handler(...)` remains available for full control and cannot be mixed with `listener(...)` / `consumer(...)`.
+Only `listener(...)` and `consumer(...)` / `consumers(...)` are exposed by the builder; raw handler APIs are internal to the SDK.
