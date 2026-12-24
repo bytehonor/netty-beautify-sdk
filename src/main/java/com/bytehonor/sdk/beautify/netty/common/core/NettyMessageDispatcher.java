@@ -1,5 +1,8 @@
 package com.bytehonor.sdk.beautify.netty.common.core;
 
+import java.util.List;
+import java.util.Objects;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -9,8 +12,8 @@ import com.bytehonor.sdk.beautify.netty.common.model.NettyPayload;
 /**
  * Netty 逻辑消息分发器。
  * <p>
- * 将 JSON 文本解析为 {@link NettyMessage} 后按 method 分流：ping 自动回复 pong，
- * payload 按 subject 找到消费者处理。
+ * 将 JSON 文本解析为 {@link NettyMessage} 后按 method 分流：ping 自动回复 pong， payload 按
+ * subject 找到消费者处理。
  * </p>
  * 
  * @author lijianqiang
@@ -24,6 +27,15 @@ public final class NettyMessageDispatcher {
 
     public NettyMessageDispatcher() {
         this.registry = new NettyConsumerRegistry();
+    }
+
+    public static NettyMessageDispatcher of(List<NettyConsumer> consumers) {
+        Objects.requireNonNull(consumers, "consumers");
+        NettyMessageDispatcher dispatcher = new NettyMessageDispatcher();
+        for (NettyConsumer consumer : consumers) {
+            dispatcher.addConsumer(consumer);
+        }
+        return dispatcher;
     }
 
     /**
@@ -97,4 +109,5 @@ public final class NettyMessageDispatcher {
         }
         consumer.consume(stamp, NettyPayload.of(subject, message.getBody()));
     }
+
 }

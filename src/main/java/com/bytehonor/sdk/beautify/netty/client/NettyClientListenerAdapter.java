@@ -22,11 +22,7 @@ final class NettyClientListenerAdapter implements NettyClientHandler {
 
     NettyClientListenerAdapter(NettyClientListener listener, List<NettyConsumer> consumers) {
         this.listener = Objects.requireNonNull(listener, "listener");
-        Objects.requireNonNull(consumers, "consumers");
-        this.dispatcher = new NettyMessageDispatcher();
-        for (NettyConsumer consumer : consumers) {
-            this.dispatcher.addConsumer(consumer);
-        }
+        this.dispatcher = NettyMessageDispatcher.of(consumers);
     }
 
     @Override
