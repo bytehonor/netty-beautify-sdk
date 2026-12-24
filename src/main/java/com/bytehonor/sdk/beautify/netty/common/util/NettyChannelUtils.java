@@ -15,7 +15,7 @@ import io.netty.channel.Channel;
  */
 public class NettyChannelUtils {
 
-    private static final String PREFIX = "netty-stamp-";
+    private static final String PREFIX = "netty-stamp@";
 
     /**
      * 使用 ChannelId 长文本作为服务端侧通道标识。

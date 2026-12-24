@@ -17,14 +17,12 @@ import org.springframework.scheduling.concurrent.CustomizableThreadFactory;
  * @author lijianqiang
  *
  */
-public class NettyTaskScheduler {
-
-    private static final String NAMED = "netty-schedule-thread-";
+public final class NettyTaskScheduler {
 
     private final ScheduledExecutorService service;
 
     private NettyTaskScheduler() {
-        CustomizableThreadFactory factory = new CustomizableThreadFactory(NAMED);
+        CustomizableThreadFactory factory = new CustomizableThreadFactory("netty-schedule-thread-");
         factory.setDaemon(true);
         this.service = Executors.newScheduledThreadPool(1, factory);
     }

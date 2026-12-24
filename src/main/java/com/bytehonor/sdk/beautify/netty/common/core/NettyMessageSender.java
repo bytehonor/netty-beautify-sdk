@@ -80,7 +80,7 @@ public final class NettyMessageSender {
         }
     }
 
-    private static void doSendMessage(String stamp, NettyMessage frame) {
+    private static void doSendMessage(String stamp, NettyMessage message) {
         Channel channel = StampChannelHolder.get(stamp);
         if (channel == null) {
             throw new NettyBeautifyException("channel not exist, stamp:" + stamp);
@@ -94,15 +94,15 @@ public final class NettyMessageSender {
             throw new NettyBeautifyException("channel is not open");
         }
 
-        byte[] bytes = NettyFrameCodec.build(frame.toString());
+        byte[] bytes = NettyFrameCodec.build(message.toString());
         if (LOG.isDebugEnabled()) {
-            LOG.debug("send method:{}, bytes:{}, stamp:{}", frame.getMethod(), bytes.length, stamp);
+            LOG.debug("send method:{}, bytes:{}, stamp:{}", message.getMethod(), bytes.length, stamp);
         }
         ByteBuf buf = Unpooled.wrappedBuffer(bytes);
         ChannelFuture future = channel.writeAndFlush(buf);
         future.addListener(f -> {
             if (f.isSuccess() == false) {
-                LOG.error("write frame failed, stamp:{}, method:{}", stamp, frame.getMethod(), f.cause());
+                LOG.error("write frame failed, stamp:{}, method:{}", stamp, message.getMethod(), f.cause());
                 if (channel.isOpen()) {
                     channel.close();
                 }

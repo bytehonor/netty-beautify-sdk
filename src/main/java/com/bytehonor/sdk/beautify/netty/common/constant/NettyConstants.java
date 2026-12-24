@@ -97,9 +97,4 @@ public class NettyConstants {
      * 客户端连接超时时间，单位：毫秒。
      */
     public static final int CONNECT_TIMEOUT_MILLIS = 5000;
-
-    /**
-     * 入站解析线程池的等待队列上限。
-     */
-    public static final int INBOUND_QUEUE_CAPACITY = 10000;
 }

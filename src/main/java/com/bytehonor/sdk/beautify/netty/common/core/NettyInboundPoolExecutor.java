@@ -2,10 +2,8 @@ package com.bytehonor.sdk.beautify.netty.common.core;
 
 import java.util.Objects;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
-import java.util.concurrent.ThreadPoolExecutor;
-import java.util.concurrent.TimeUnit;
 import java.util.function.BiConsumer;
 
 import org.slf4j.Logger;
@@ -13,7 +11,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.concurrent.CustomizableThreadFactory;
 
 import com.bytehonor.sdk.beautify.netty.common.cache.StampChannelHolder;
-import com.bytehonor.sdk.beautify.netty.common.constant.NettyConstants;
 import com.bytehonor.sdk.beautify.netty.common.task.NettyTask;
 import com.bytehonor.sdk.beautify.netty.common.util.NettyChannelUtils;
 import com.bytehonor.sdk.beautify.netty.common.util.NettyEnvUtils;
@@ -35,17 +32,13 @@ public class NettyInboundPoolExecutor {
 
     private static final Logger LOG = LoggerFactory.getLogger(NettyInboundPoolExecutor.class);
 
-    private static final String NAMED = "netty-inbound-thread-";
-
     private final ExecutorService executor;
 
     private NettyInboundPoolExecutor() {
-        int full = Math.max(1, NettyEnvUtils.fullThreads());
-        CustomizableThreadFactory factory = new CustomizableThreadFactory(NAMED);
+        int nThreads = Math.max(1, NettyEnvUtils.fullThreads());
+        CustomizableThreadFactory factory = new CustomizableThreadFactory("netty-inbound-thread-");
         factory.setDaemon(true);
-        this.executor = new ThreadPoolExecutor(full, full, 0L, TimeUnit.MILLISECONDS,
-                new LinkedBlockingQueue<Runnable>(NettyConstants.INBOUND_QUEUE_CAPACITY), factory,
-                new ThreadPoolExecutor.AbortPolicy());
+        this.executor = Executors.newFixedThreadPool(nThreads, factory);
     }
 
     private static class LazyHolder {
@@ -56,10 +49,6 @@ public class NettyInboundPoolExecutor {
         return LazyHolder.SINGLE;
     }
 
-    private void execute(NettyTask task) {
-        executor.execute(task);
-    }
-
     /**
      * 提交入站解析任务。
      *
@@ -67,7 +56,7 @@ public class NettyInboundPoolExecutor {
      */
     private static void add(NettyTask task) {
         Objects.requireNonNull(task, "task");
-        self().execute(task);
+        self().executor.execute(task);
     }
 
     /**
@@ -102,8 +91,8 @@ public class NettyInboundPoolExecutor {
         } else {
             try {
                 Channel channel = StampChannelHolder.get(stamp);
-                LOG.error("doMessage unknown msg:{}, stamp:{}, {}", NettyChannelUtils.describeMessage(msg), stamp,
-                        NettyChannelUtils.describeChannel(channel));
+                LOG.error("doMessage unknown msg:{}, stamp:{}, channel:{}", NettyChannelUtils.describeMessage(msg),
+                        stamp, NettyChannelUtils.describeChannel(channel));
             } finally {
                 ReferenceCountUtil.release(msg);
             }

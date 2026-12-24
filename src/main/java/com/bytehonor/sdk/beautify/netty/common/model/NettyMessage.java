@@ -128,16 +128,6 @@ public class NettyMessage implements Serializable {
         return body.length() > 100 ? body.substring(0, 100) + "..." : body;
     }
 
-    /**
-     * 兼容旧方法名。
-     *
-     * @return 日志友好的 body 文本
-     */
-    @Deprecated
-    public String beautifyBody() {
-        return abbreviateBody();
-    }
-
     @Override
     public String toString() {
         return NettyJsonUtils.toJson(this);
