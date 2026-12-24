@@ -17,14 +17,19 @@ public class NettyConstants {
     public static final int CAPACITY = 40960;
 
     /**
-     * 设置TCP缓冲区
+     * TCP 监听队列长度。
      */
     public static final int SO_BACKLOG = 1024;
 
     /**
-     * 接收客户端信息的最大长度
+     * 单连接接收缓冲区大小（字节）。
      */
-    public static final int SO_RCVBUF = Integer.MAX_VALUE - 1024; // 4个字节表示长度 可以支持 Integer.MAX
+    public static final int SO_RCVBUF = 1024 * 1024;
+
+    /**
+     * 单帧最大长度（字节），防止异常 length 字段导致内存问题。
+     */
+    public static final int MAX_FRAME_LENGTH = 16 * 1024 * 1024;
 
     /**
      * 协议帧起始字节，对应 ASCII 字符 '$'。
@@ -47,23 +52,16 @@ public class NettyConstants {
      * 帧尾固定长度，单位：字节。
      */
     public static final int END_SIZE = 1;
-    // public static final int TYPE_SIZE = 1;
-    // public static final int TYPE_DEFAULT = NettyTypeEnum.PUBLIC_PAYLOAD.getType();
-    // public static final int LENGTH_OFFSET = 1 + TYPE_SIZE; // 头字节
+
     /**
      * length 字段在协议帧中的偏移量，跳过 head 字节后开始读取。
      */
-    public static final int LENGTH_FIELD_OFFSET = HEAD_SIZE; // 头字节
+    public static final int LENGTH_FIELD_OFFSET = HEAD_SIZE;
 
     /**
      * length 字段固定使用 4 字节大端整数。
      */
     public static final int LENGTH_FIELD_LENGTH = 4;
-
-    /**
-     * Netty 解码器允许的最大帧长度。
-     */
-    public static final int MAX_FRAME_LENGTH = SO_RCVBUF - 32; // 最大长度减去一点
 
     /**
      * 校验和字段固定长度，单位：字节。
@@ -101,12 +99,7 @@ public class NettyConstants {
     public static final int CONNECT_TIMEOUT_MILLIS = 5000;
 
     /**
-     * JKS 证书默认密码。
+     * 入站解析线程池的等待队列上限。
      */
-    public static final String SSL_PASSWORD = "bytehonor";
-
-    /**
-     * 默认从 classpath 中读取的 JKS 证书路径。
-     */
-    public static String JKS_FILE_PATH = "cert/server.jks";
+    public static final int INBOUND_QUEUE_CAPACITY = 10000;
 }

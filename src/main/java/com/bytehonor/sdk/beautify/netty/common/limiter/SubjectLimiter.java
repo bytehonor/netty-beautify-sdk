@@ -23,6 +23,9 @@ public class SubjectLimiter {
      */
     public static SubjectLimiter of(String subject, int limit) {
         Objects.requireNonNull(subject, "subject");
+        if (limit < 0) {
+            throw new IllegalArgumentException("limit must be >= 0: " + limit);
+        }
         SubjectLimiter model = new SubjectLimiter();
         model.setSubject(subject);
         model.setLimit(limit);

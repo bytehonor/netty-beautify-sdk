@@ -18,7 +18,7 @@ import io.netty.channel.ChannelId;
  */
 public class SubjectChannelCacheHolder {
 
-    private static int CAPACITY = 1024;
+    private static final int CAPACITY = 1024;
 
     /**
      * key 为 subject，value 为该 subject 下的 ChannelId 集合。
@@ -54,16 +54,11 @@ public class SubjectChannelCacheHolder {
      * @param subject   业务主题
      * @param channelId 通道 ID
      */
-    public static synchronized void put(String subject, ChannelId channelId) {
-        if (exists(subject, channelId)) {
+    public static void put(String subject, ChannelId channelId) {
+        if (isEmpty(subject) || channelId == null) {
             return;
         }
-
-        ChannelIdCacheHolder holder = MAP.get(subject);
-        if (holder == null) {
-            holder = new ChannelIdCacheHolder();
-            MAP.put(subject, holder);
-        }
+        ChannelIdCacheHolder holder = MAP.computeIfAbsent(subject, key -> new ChannelIdCacheHolder());
         holder.add(channelId);
     }
 
@@ -85,21 +80,19 @@ public class SubjectChannelCacheHolder {
     }
 
     /**
-     * 移除 subject 和 ChannelId 关系。
+     * 移除 subject 和 ChannelId 关系，若 subject 已空则同步清理，避免长期运行累积空 key。
      *
      * @param subject   业务主题
      * @param channelId 通道 ID
      */
     public static void remove(String subject, ChannelId channelId) {
-        if (isEmpty(subject)) {
+        if (isEmpty(subject) || channelId == null) {
             return;
         }
-
-        ChannelIdCacheHolder holder = MAP.get(subject);
-        if (holder == null) {
-            return;
-        }
-        holder.remove(channelId);
+        MAP.computeIfPresent(subject, (key, holder) -> {
+            holder.remove(channelId);
+            return holder.size() == 0 ? null : holder;
+        });
     }
 
     private static boolean isEmpty(String str) {

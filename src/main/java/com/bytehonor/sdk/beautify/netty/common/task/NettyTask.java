@@ -21,7 +21,7 @@ public abstract class NettyTask implements Runnable {
         try {
             runInSafe();
         } catch (Exception e) {
-            LOG.error("NettyTask error", e);
+            LOG.error("NettyTask error, task:{}", getClass().getSimpleName(), e);
         }
     }
 

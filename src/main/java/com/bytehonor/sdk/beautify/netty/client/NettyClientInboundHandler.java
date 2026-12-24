@@ -1,6 +1,7 @@
 package com.bytehonor.sdk.beautify.netty.client;
 
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,6 +32,8 @@ public class NettyClientInboundHandler extends ChannelInboundHandlerAdapter {
 
     private final NettyClientHandler handler;
 
+    private final AtomicBoolean closed = new AtomicBoolean(false);
+
     public NettyClientInboundHandler(String stamp, NettyClientHandler handler) {
         Objects.requireNonNull(stamp, "stamp");
         Objects.requireNonNull(handler, "handler");
@@ -41,49 +44,53 @@ public class NettyClientInboundHandler extends ChannelInboundHandlerAdapter {
 
     @Override
     public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception {
-        // 读取服务端下发消息，后续由公共入站线程池解析协议帧。
-        onMessage(stamp, msg);
-    }
-
-    private void onMessage(String stamp, Object msg) {
         NettyInboundPoolExecutor.onMessage(stamp, msg, handler::onMessage);
     }
 
-    // 当连接建立后注册通道，并通知业务回调。
     @Override
     public void channelActive(ChannelHandlerContext ctx) throws Exception {
-        onOpen(ctx.channel());
+        Channel channel = ctx.channel();
+        LOG.info("channelActive remoteAddress:{}, stamp:{}", NettyChannelUtils.remoteAddress(channel), stamp);
+        ChannelCacheHolder.add(channel);
+        StampChannelHolder.put(stamp, channel);
+        try {
+            handler.onOpen(stamp);
+        } catch (Exception e) {
+            LOG.error("handler onOpen error, stamp:{}", stamp, e);
+        }
+        super.channelActive(ctx);
+    }
+
+    @Override
+    public void channelInactive(ChannelHandlerContext ctx) throws Exception {
+        onClosed(ctx.channel(), "channelInactive");
+        super.channelInactive(ctx);
     }
 
     @Override
     public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) throws Exception {
         Channel channel = ctx.channel();
-        String remoteAddress = NettyChannelUtils.remoteAddress(channel);
-        LOG.error("exceptionCaught remoteAddress:{}, stamp:{}, error", remoteAddress, stamp, cause);
-        onClosed(channel, cause.getMessage());
+        LOG.error("exceptionCaught remoteAddress:{}, stamp:{}", NettyChannelUtils.remoteAddress(channel), stamp, cause);
+        onClosed(channel, cause == null ? "exception" : String.valueOf(cause.getMessage()));
         ctx.close();
     }
 
     @Override
     public void handlerRemoved(ChannelHandlerContext ctx) throws Exception {
-        Channel channel = ctx.channel();
-        String remoteAddress = NettyChannelUtils.remoteAddress(channel);
-        LOG.info("handlerRemoved remoteAddress:{}, stamp:{}", remoteAddress, stamp);
-        onClosed(channel, "handlerRemoved");
+        onClosed(ctx.channel(), "handlerRemoved");
+        super.handlerRemoved(ctx);
     }
 
     private void onClosed(Channel channel, String msg) {
-        // 连接关闭时同时清理全局通道集合和 stamp -> channel 映射。
+        if (closed.compareAndSet(false, true) == false) {
+            return;
+        }
         ChannelCacheHolder.remove(channel);
-        StampChannelHolder.remove(stamp);
-        handler.onClosed(stamp, msg);
-    }
-
-    private void onOpen(Channel channel) {
-        LOG.info("channelActive remoteAddress:{}, stamp:{}", channel.remoteAddress().toString(), stamp);
-        // 客户端使用固定 stamp 绑定当前连接，供 NettyMessageSender 后续定位通道。
-        ChannelCacheHolder.add(channel);
-        StampChannelHolder.put(stamp, channel);
-        handler.onOpen(stamp);
+        StampChannelHolder.remove(stamp, channel);
+        try {
+            handler.onClosed(stamp, msg);
+        } catch (Exception e) {
+            LOG.error("handler onClosed error, stamp:{}", stamp, e);
+        }
     }
 }

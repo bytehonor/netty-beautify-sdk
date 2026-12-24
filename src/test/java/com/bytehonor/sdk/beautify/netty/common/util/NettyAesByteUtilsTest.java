@@ -1,28 +1,32 @@
 package com.bytehonor.sdk.beautify.netty.common.util;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+
+import java.nio.charset.StandardCharsets;
 
 import org.junit.jupiter.api.Test;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 public class NettyAesByteUtilsTest {
 
-    private static final Logger LOG = LoggerFactory.getLogger(NettyByteUtilsTest.class);
-
     @Test
-    public void test() {
-        String text = "12312412";
-        LOG.info("text:({}), bytes:({})", text, text.getBytes());
-        byte[] encryptBytes = NettyAesByteUtils.encrypt(text.getBytes());
-        String encrypt = NettyByteUtils.bytesToHexStrings(encryptBytes);
-        LOG.info("加密后:({}), ({}), length:{}", encrypt, encryptBytes, encryptBytes.length);
-        byte[] decryptBytes = NettyAesByteUtils.decrypt(encryptBytes);
-        String decrypt = new String(decryptBytes);
-        boolean equals = text.equals(decrypt);
-        LOG.info("解密后:({}), bytes:({}), equals:{}", decrypt, decryptBytes, equals);
-
-        assertTrue(equals, "test");
+    public void testShortText() {
+        assertRoundTrip("12312412".getBytes(StandardCharsets.UTF_8));
     }
 
+    @Test
+    public void testBlockAndLongText() {
+        assertRoundTrip("1234567890123456".getBytes(StandardCharsets.UTF_8));
+        assertRoundTrip("abcdefghijklmnopq".getBytes(StandardCharsets.UTF_8));
+        assertRoundTrip("0123456789abcdef0123456789abcdef".getBytes(StandardCharsets.UTF_8));
+        assertRoundTrip("这是一段超过十六字节的中文内容用于测试加解密填充".getBytes(StandardCharsets.UTF_8));
+    }
+
+    private void assertRoundTrip(byte[] source) {
+        byte[] encrypted = NettyAesByteUtils.encrypt(source);
+        assertNotNull(encrypted);
+        byte[] decrypted = NettyAesByteUtils.decrypt(encrypted);
+        assertNotNull(decrypted);
+        assertArrayEquals(source, decrypted);
+    }
 }

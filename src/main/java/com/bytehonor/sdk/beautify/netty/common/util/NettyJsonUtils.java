@@ -5,6 +5,8 @@ import java.util.Objects;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.bytehonor.sdk.beautify.netty.common.exception.NettyBeautifyException;
+
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.json.JsonMapper;
@@ -12,7 +14,7 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * Jackson JSON 工具。
  * <p>
- * 统一处理对象、泛型对象和列表的序列化/反序列化，并缓存列表类型定义。
+ * 统一处理对象、泛型对象的序列化/反序列化。
  * </p>
  *
  * @author lijianqiang
@@ -29,7 +31,7 @@ public final class NettyJsonUtils {
     }
 
     private static class LazyHolder {
-        private static NettyJsonUtils SINGLE = new NettyJsonUtils();
+        private static final NettyJsonUtils SINGLE = new NettyJsonUtils();
     }
 
     private static NettyJsonUtils self() {
@@ -54,8 +56,8 @@ public final class NettyJsonUtils {
         try {
             return mapper().readValue(json, valueType);
         } catch (Exception e) {
-            LOG.error("json:{}, error", json, e);
-            throw new RuntimeException(e);
+            LOG.error("fromJson failed, json:{}", json, e);
+            throw new NettyBeautifyException("fromJson failed", e);
         }
     }
 
@@ -73,8 +75,8 @@ public final class NettyJsonUtils {
         try {
             return mapper().readValue(json, valueTypeRef);
         } catch (Exception e) {
-            LOG.error("json:{}, error", json, e);
-            throw new RuntimeException(e);
+            LOG.error("fromJson failed, json:{}", json, e);
+            throw new NettyBeautifyException("fromJson failed", e);
         }
     }
 
@@ -89,8 +91,8 @@ public final class NettyJsonUtils {
         try {
             return mapper().writeValueAsString(value);
         } catch (Exception e) {
-            LOG.error("toJson", e);
-            throw new RuntimeException(e);
+            LOG.error("toJson failed", e);
+            throw new NettyBeautifyException("toJson failed", e);
         }
     }
 }

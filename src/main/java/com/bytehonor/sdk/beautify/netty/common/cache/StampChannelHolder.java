@@ -10,7 +10,7 @@ import io.netty.channel.Channel;
 /**
  * stamp 到 Channel 的全局映射缓存。
  * <p>
- * 发送消息时通过 stamp 找到目标连接。
+ * 发送消息时通过 stamp 找到目标连接；断开时按 channel 条件移除，避免旧连接误删新连接。
  * </p>
  *
  * @author lijianqiang
@@ -52,6 +52,23 @@ public class StampChannelHolder {
         Objects.requireNonNull(stamp, "stamp");
 
         return MAP.get(stamp);
+    }
+
+    /**
+     * 仅当当前绑定的通道就是指定 channel 时移除，避免重连后旧连接清理误删新连接。
+     *
+     * @param stamp   通道标识
+     * @param channel 待清理的通道
+     */
+    public static void remove(String stamp, Channel channel) {
+        if (stamp == null) {
+            return;
+        }
+        if (channel == null) {
+            MAP.remove(stamp);
+            return;
+        }
+        MAP.remove(stamp, channel);
     }
 
     /**

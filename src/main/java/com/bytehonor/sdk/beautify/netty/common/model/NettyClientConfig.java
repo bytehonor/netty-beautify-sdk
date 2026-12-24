@@ -8,7 +8,7 @@ import com.bytehonor.sdk.beautify.netty.common.util.NettyEnvUtils;
 /**
  * Netty 客户端配置。
  * <p>
- * 包含连接地址、SSL、线程数、连接超时和心跳间隔等参数。
+ * 包含连接地址、线程数、连接超时、心跳间隔和空闲检测等参数。
  * </p>
  *
  * @author lijianqiang
@@ -26,21 +26,6 @@ public class NettyClientConfig implements Serializable {
     private int port;
 
     /**
-     * 是否启用 SSL。
-     */
-    private boolean ssl;
-
-    /**
-     * 是否使用 JDK SSLEngine 方式创建 SSL handler。
-     */
-    private boolean sslEngine;
-
-    /**
-     * 读取 JKS 证书时使用的密码。
-     */
-    private String sslPassword;
-
-    /**
      * 客户端 EventLoop 线程数。
      */
     private int clientThreads;
@@ -48,28 +33,43 @@ public class NettyClientConfig implements Serializable {
     /**
      * 连接超时时间，单位：毫秒。
      */
-    private int connectTimeoutMills;
+    private int connectTimeoutMillis;
 
     /**
      * 首次发送 ping 的延迟时间，单位：毫秒。
      */
-    private long pingDelayMills;
+    private long pingDelayMillis;
 
     /**
      * 连续发送 ping 的间隔时间，单位：毫秒。
      */
     private long pingIntervalMillis;
 
+    /**
+     * 读空闲检测时间，单位：秒。
+     */
+    private int readIdleSeconds;
+
+    /**
+     * 写空闲检测时间，单位：秒。
+     */
+    private int writeIdleSeconds;
+
+    /**
+     * 读写均空闲检测时间，单位：秒。
+     */
+    private int allIdleSeconds;
+
     public NettyClientConfig() {
         this.host = "127.0.0.1";
         this.port = 85;
-        this.ssl = false;
-        this.sslEngine = false;
-        this.sslPassword = NettyConstants.SSL_PASSWORD;
         this.clientThreads = NettyEnvUtils.halfThreads();
-        this.connectTimeoutMills = NettyConstants.CONNECT_TIMEOUT_MILLIS;
-        this.pingDelayMills = 1000L * 15;
+        this.connectTimeoutMillis = NettyConstants.CONNECT_TIMEOUT_MILLIS;
+        this.pingDelayMillis = 1000L * 15;
         this.pingIntervalMillis = 1000L * 45;
+        this.readIdleSeconds = NettyConstants.READ_IDLE_TIMEOUT_SECONDS;
+        this.writeIdleSeconds = NettyConstants.WRITE_IDLE_TIMEOUT_SECONDS;
+        this.allIdleSeconds = NettyConstants.ALL_IDLE_TIMEOUT_SECONDS;
     }
 
     /**
@@ -102,94 +102,6 @@ public class NettyClientConfig implements Serializable {
         this.port = port;
     }
 
-    public boolean isSsl() {
-        return ssl;
-    }
-
-    public void setSsl(boolean ssl) {
-        this.ssl = ssl;
-    }
-
-    public boolean isSslEngine() {
-        return sslEngine;
-    }
-
-    public void setSslEngine(boolean sslEngine) {
-        this.sslEngine = sslEngine;
-    }
-
-    public String getSslPassword() {
-        return sslPassword;
-    }
-
-    public void setSslPassword(String sslPassword) {
-        this.sslPassword = sslPassword;
-    }
-
-//    public int getReadIdleSeconds() {
-//        return readIdleSeconds;
-//    }
-//
-//    public void setReadIdleSeconds(int readIdleSeconds) {
-//        this.readIdleSeconds = readIdleSeconds;
-//    }
-//
-//    public int getWritIdleSeconds() {
-//        return writIdleSeconds;
-//    }
-//
-//    public void setWritIdleSeconds(int writIdleSeconds) {
-//        this.writIdleSeconds = writIdleSeconds;
-//    }
-//
-//    public int getAllIdleSeconds() {
-//        return allIdleSeconds;
-//    }
-//
-//    public void setAllIdleSeconds(int allIdleSeconds) {
-//        this.allIdleSeconds = allIdleSeconds;
-//    }
-//
-//    public int getMaxFrameLength() {
-//        return maxFrameLength;
-//    }
-//
-//    public void setMaxFrameLength(int maxFrameLength) {
-//        this.maxFrameLength = maxFrameLength;
-//    }
-//
-//    public int getLengthFieldOffset() {
-//        return lengthFieldOffset;
-//    }
-//
-//    public void setLengthFieldOffset(int lengthFieldOffset) {
-//        this.lengthFieldOffset = lengthFieldOffset;
-//    }
-//
-//    public int getLengthFieldLength() {
-//        return lengthFieldLength;
-//    }
-//
-//    public void setLengthFieldLength(int lengthFieldLength) {
-//        this.lengthFieldLength = lengthFieldLength;
-//    }
-//
-//    public int getBossThreads() {
-//        return bossThreads;
-//    }
-//
-//    public void setBossThreads(int bossThreads) {
-//        this.bossThreads = bossThreads;
-//    }
-//
-//    public int getWorkThreads() {
-//        return workThreads;
-//    }
-//
-//    public void setWorkThreads(int workThreads) {
-//        this.workThreads = workThreads;
-//    }
-
     public int getClientThreads() {
         return clientThreads;
     }
@@ -198,20 +110,20 @@ public class NettyClientConfig implements Serializable {
         this.clientThreads = clientThreads;
     }
 
-    public int getConnectTimeoutMills() {
-        return connectTimeoutMills;
+    public int getConnectTimeoutMillis() {
+        return connectTimeoutMillis;
     }
 
-    public void setConnectTimeoutMills(int connectTimeoutMills) {
-        this.connectTimeoutMills = connectTimeoutMills;
+    public void setConnectTimeoutMillis(int connectTimeoutMillis) {
+        this.connectTimeoutMillis = connectTimeoutMillis;
     }
 
-    public long getPingDelayMills() {
-        return pingDelayMills;
+    public long getPingDelayMillis() {
+        return pingDelayMillis;
     }
 
-    public void setPingDelayMills(long pingDelayMills) {
-        this.pingDelayMills = pingDelayMills;
+    public void setPingDelayMillis(long pingDelayMillis) {
+        this.pingDelayMillis = pingDelayMillis;
     }
 
     public long getPingIntervalMillis() {
@@ -220,6 +132,30 @@ public class NettyClientConfig implements Serializable {
 
     public void setPingIntervalMillis(long pingIntervalMillis) {
         this.pingIntervalMillis = pingIntervalMillis;
+    }
+
+    public int getReadIdleSeconds() {
+        return readIdleSeconds;
+    }
+
+    public void setReadIdleSeconds(int readIdleSeconds) {
+        this.readIdleSeconds = readIdleSeconds;
+    }
+
+    public int getWriteIdleSeconds() {
+        return writeIdleSeconds;
+    }
+
+    public void setWriteIdleSeconds(int writeIdleSeconds) {
+        this.writeIdleSeconds = writeIdleSeconds;
+    }
+
+    public int getAllIdleSeconds() {
+        return allIdleSeconds;
+    }
+
+    public void setAllIdleSeconds(int allIdleSeconds) {
+        this.allIdleSeconds = allIdleSeconds;
     }
 
 }

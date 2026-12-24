@@ -1,10 +1,9 @@
 package com.bytehonor.sdk.beautify.netty.common.core;
 
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -12,7 +11,7 @@ import org.slf4j.LoggerFactory;
 /**
  * NettyConsumer 注册表。
  * <p>
- * 使用 subject 作为 key，供 NettyMessageReceiver 分发 payload。
+ * 使用 subject 作为 key，供 NettyMessageReceiver 分发 payload，支持运行期并发读取。
  * </p>
  *
  * @author lijianqiang
@@ -22,10 +21,10 @@ public class NettyConsumerFactory {
 
     private static final Logger LOG = LoggerFactory.getLogger(NettyConsumerFactory.class);
 
-    private final Map<String, NettyConsumer> map;
+    private final ConcurrentHashMap<String, NettyConsumer> map;
 
     public NettyConsumerFactory() {
-        this.map = new HashMap<String, NettyConsumer>();
+        this.map = new ConcurrentHashMap<String, NettyConsumer>();
     }
 
     public Set<Entry<String, NettyConsumer>> entries() {
@@ -43,10 +42,17 @@ public class NettyConsumerFactory {
      */
     public void add(NettyConsumer consumer) {
         Objects.requireNonNull(consumer, "consumer");
-
         String subject = consumer.subject();
-        LOG.info("subject:{}", subject);
-        map.put(subject, consumer);
+        Objects.requireNonNull(subject, "subject");
+        if (subject.isEmpty()) {
+            throw new IllegalArgumentException("subject must not be empty");
+        }
+        NettyConsumer old = map.put(subject, consumer);
+        if (old != null) {
+            LOG.warn("consumer replaced, subject:{}", subject);
+        } else {
+            LOG.info("consumer registered, subject:{}", subject);
+        }
     }
 
     /**
@@ -56,8 +62,9 @@ public class NettyConsumerFactory {
      * @return 对应消费者，不存在时返回 null
      */
     public NettyConsumer get(String subject) {
-        Objects.requireNonNull(subject, "subject");
-
+        if (subject == null || subject.isEmpty()) {
+            return null;
+        }
         return map.get(subject);
     }
 }

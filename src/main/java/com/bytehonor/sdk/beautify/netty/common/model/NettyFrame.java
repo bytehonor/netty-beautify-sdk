@@ -121,11 +121,21 @@ public class NettyFrame implements Serializable {
      *
      * @return 日志友好的 body 文本
      */
-    public String beautifyBody() {
+    public String abbreviateBody() {
         if (body == null || body.isEmpty()) {
             return "";
         }
-        return body.length() > 100 ? body.substring(100) : body;
+        return body.length() > 100 ? body.substring(0, 100) + "..." : body;
+    }
+
+    /**
+     * 兼容旧方法名。
+     *
+     * @return 日志友好的 body 文本
+     */
+    @Deprecated
+    public String beautifyBody() {
+        return abbreviateBody();
     }
 
     @Override

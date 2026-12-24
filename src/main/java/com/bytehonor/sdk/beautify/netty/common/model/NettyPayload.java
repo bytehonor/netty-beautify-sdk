@@ -3,6 +3,7 @@ package com.bytehonor.sdk.beautify.netty.common.model;
 import java.io.Serializable;
 import java.util.Objects;
 
+import com.bytehonor.sdk.beautify.netty.common.exception.NettyBeautifyException;
 import com.bytehonor.sdk.beautify.netty.common.util.NettyJsonUtils;
 
 /**
@@ -54,7 +55,6 @@ public class NettyPayload implements Serializable {
      */
     public static <T extends Serializable> NettyPayload of(T obj) {
         Objects.requireNonNull(obj, "obj");
-
         return of(obj.getClass().getName(), NettyJsonUtils.toJson(obj));
     }
 
@@ -67,15 +67,10 @@ public class NettyPayload implements Serializable {
      */
     public <T> T reflect(Class<T> valueType) {
         Objects.requireNonNull(valueType, "valueType");
-
-        if (subject.equals(valueType.getName()) == false) {
-            throw new RuntimeException("Class not match: " + subject);
+        if (Objects.equals(subject, valueType.getName()) == false) {
+            throw new NettyBeautifyException("subject not match: " + subject + " != " + valueType.getName());
         }
-        try {
-            return NettyJsonUtils.fromJson(body, valueType);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
+        return NettyJsonUtils.fromJson(body, valueType);
     }
 
     public String getSubject() {

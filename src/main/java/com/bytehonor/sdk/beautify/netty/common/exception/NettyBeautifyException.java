@@ -18,7 +18,11 @@ public class NettyBeautifyException extends RuntimeException {
         super(message);
     }
 
-    public NettyBeautifyException(Exception cause) {
+    public NettyBeautifyException(Throwable cause) {
         super(cause);
+    }
+
+    public NettyBeautifyException(String message, Throwable cause) {
+        super(message, cause);
     }
 }

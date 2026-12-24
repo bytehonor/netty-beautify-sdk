@@ -6,7 +6,7 @@ import org.slf4j.LoggerFactory;
 /**
  * 线程休眠工具。
  * <p>
- * 统一捕获 InterruptedException 等异常，主要用于示例和测试等待。
+ * 统一处理中断状态，主要用于示例和测试等待。
  * </p>
  *
  * @author lijianqiang
@@ -25,13 +25,12 @@ public class NettySleeper {
         if (millis < 1L) {
             return;
         }
-
         LOG.debug("sleep millis:{}", millis);
-
         try {
             Thread.sleep(millis);
-        } catch (Exception e) {
-            LOG.error("sleep", e);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            LOG.warn("sleep interrupted, millis:{}", millis);
         }
     }
 }

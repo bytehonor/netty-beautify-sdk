@@ -21,7 +21,7 @@ public class NettyEnvUtils {
 
     private static final Logger LOG = LoggerFactory.getLogger(NettyEnvUtils.class);
 
-    private static String LOCAL_IP = "";
+    private static volatile String localIp;
 
     /**
      * 返回当前运行时可用处理器数量。
@@ -29,8 +29,7 @@ public class NettyEnvUtils {
      * @return 可用处理器数量
      */
     public static int fullThreads() {
-        int nThreads = Runtime.getRuntime().availableProcessors();
-        return nThreads;
+        return Math.max(1, Runtime.getRuntime().availableProcessors());
     }
 
     /**
@@ -39,11 +38,11 @@ public class NettyEnvUtils {
      * @return 建议线程数
      */
     public static int halfThreads() {
-        int nThreads = Runtime.getRuntime().availableProcessors();
+        int nThreads = fullThreads();
         if (nThreads > 2) {
             nThreads = nThreads / 2;
         }
-        return nThreads;
+        return Math.max(1, nThreads);
     }
 
     /**
@@ -52,8 +51,8 @@ public class NettyEnvUtils {
      * @param port 端口
      * @return 实例标识
      */
-    public static String whoiam(int port) {
-        return whoiam(localIp(), port);
+    public static String whoAmI(int port) {
+        return whoAmI(localIp(), port);
     }
 
     /**
@@ -63,40 +62,69 @@ public class NettyEnvUtils {
      * @param port 端口
      * @return 实例标识
      */
-    public static String whoiam(String name, int port) {
+    public static String whoAmI(String name, int port) {
         return new StringBuilder().append(name).append(":").append(port).toString();
     }
 
     /**
-     * 获取本机非回环、非虚拟网卡上的 IPv4 地址。
+     * 兼容旧方法名。
+     *
+     * @param port 端口
+     * @return 实例标识
+     */
+    @Deprecated
+    public static String whoiam(int port) {
+        return whoAmI(port);
+    }
+
+    /**
+     * 兼容旧方法名。
+     *
+     * @param name 名称或地址
+     * @param port 端口
+     * @return 实例标识
+     */
+    @Deprecated
+    public static String whoiam(String name, int port) {
+        return whoAmI(name, port);
+    }
+
+    /**
+     * 获取本机非回环、非虚拟网卡上的第一个可用 IPv4 地址。
      *
      * @return 本机 IPv4 地址，失败时返回 unknown
      */
     public static String localIp() {
-        if (LOCAL_IP != null && LOCAL_IP.isEmpty() == false) {
-            return LOCAL_IP;
+        if (localIp != null && localIp.isEmpty() == false) {
+            return localIp;
         }
-        try {
-            Enumeration<NetworkInterface> list = NetworkInterface.getNetworkInterfaces();
-            InetAddress ip = null;
-            while (list.hasMoreElements()) {
-                NetworkInterface ni = (NetworkInterface) list.nextElement();
-                if (ni.isLoopback() || ni.isVirtual() || !ni.isUp()) {
-                    continue;
-                } else {
+        synchronized (NettyEnvUtils.class) {
+            if (localIp != null && localIp.isEmpty() == false) {
+                return localIp;
+            }
+            String found = null;
+            try {
+                Enumeration<NetworkInterface> interfaces = NetworkInterface.getNetworkInterfaces();
+                while (interfaces != null && interfaces.hasMoreElements() && found == null) {
+                    NetworkInterface ni = interfaces.nextElement();
+                    if (ni.isLoopback() || ni.isVirtual() || ni.isUp() == false) {
+                        continue;
+                    }
                     Enumeration<InetAddress> addresses = ni.getInetAddresses();
                     while (addresses.hasMoreElements()) {
-                        ip = addresses.nextElement();
-                        if (ip != null && ip instanceof Inet4Address) {
-                            LOCAL_IP = ip.getHostAddress();
+                        InetAddress ip = addresses.nextElement();
+                        if (ip instanceof Inet4Address && ip.isLoopbackAddress() == false
+                                && ip.isLinkLocalAddress() == false) {
+                            found = ip.getHostAddress();
+                            break;
                         }
                     }
                 }
+            } catch (Exception e) {
+                LOG.error("localIp error", e);
             }
-        } catch (Exception e) {
-            LOG.error("error", e);
-            LOCAL_IP = "unknown";
+            localIp = found == null ? "unknown" : found;
+            return localIp;
         }
-        return LOCAL_IP;
     }
 }

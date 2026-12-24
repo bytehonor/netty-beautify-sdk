@@ -13,7 +13,7 @@ import java.util.Objects;
  */
 public class NettyByteUtils {
 
-    private static final String CHARS = "0123456789abcdef";
+    private static final char[] HEX_DIGITS = "0123456789abcdef".toCharArray();
 
     /**
      * 将字节数组转换为连续小写十六进制字符串。
@@ -21,65 +21,58 @@ public class NettyByteUtils {
      * @param bytes 字节数组
      * @return 十六进制字符串
      */
-    public static String bytesToHexStrings(byte[] bytes) {
+    public static String bytesToHex(byte[] bytes) {
         Objects.requireNonNull(bytes, "bytes");
 
-        StringBuilder stringBuilder = new StringBuilder("");
-        if (bytes == null || bytes.length <= 0) {
-            return null;
+        if (bytes.length == 0) {
+            return "";
         }
+        char[] out = new char[bytes.length * 2];
         for (int i = 0; i < bytes.length; i++) {
-            stringBuilder.append(byteToHexString(bytes[i]));
+            int v = bytes[i] & 0xFF;
+            out[i * 2] = HEX_DIGITS[v >>> 4];
+            out[i * 2 + 1] = HEX_DIGITS[v & 0x0F];
         }
-        return stringBuilder.toString();
+        return new String(out);
     }
 
     /**
      * 将单个字节转换为两位小写十六进制字符串。
      *
-     * @param by 字节
+     * @param value 字节
      * @return 两位十六进制字符串
      */
-    public static String byteToHexString(byte by) {
-        StringBuilder stringBuilder = new StringBuilder("");
-        int v = by & 0xFF;
-        String hv = Integer.toHexString(v);
-        if (hv.length() < 2) {
-            stringBuilder.append(0);
-        }
-        stringBuilder.append(hv);
-        return stringBuilder.toString();
+    public static String byteToHex(byte value) {
+        int v = value & 0xFF;
+        return new String(new char[] { HEX_DIGITS[v >>> 4], HEX_DIGITS[v & 0x0F] });
     }
 
     /**
      * 将十六进制字符串转换为字节数组。
-     * 
-     * @param hexString 十六进制字符串
+     *
+     * @param hexStr 十六进制字符串
      * @return 字节数组
      */
-    public static byte[] hexStringToBytes(String hexString) {
-        if (hexString == null || hexString.equals("")) {
-            return null;
-        }
-        hexString = hexString.toLowerCase();
-        int length = hexString.length() / 2;
-        char[] hexChars = hexString.toCharArray();
-        byte[] d = new byte[length];
-        for (int i = 0; i < length; i++) {
-            int pos = i * 2;
-            d[i] = (byte) (charToByte(hexChars[pos]) << 4 | charToByte(hexChars[pos + 1]));
-        }
-        return d;
-    }
+    public static byte[] hexToBytes(String hexStr) {
+        Objects.requireNonNull(hexStr, "hexStr");
 
-    /**
-     * 将十六进制字符转换为 0-15 的字节值。
-     * 
-     * @param c 十六进制字符
-     * @return 字节值
-     */
-    private static byte charToByte(char c) {
-        return (byte) CHARS.indexOf(c);
+        if (hexStr.isEmpty()) {
+            return new byte[0];
+        }
+        if ((hexStr.length() & 1) != 0) {
+            throw new IllegalArgumentException("hexStr length must be even: " + hexStr.length());
+        }
+        int length = hexStr.length() / 2;
+        byte[] data = new byte[length];
+        for (int i = 0; i < length; i++) {
+            int high = Character.digit(hexStr.charAt(i * 2), 16);
+            int low = Character.digit(hexStr.charAt(i * 2 + 1), 16);
+            if (high < 0 || low < 0) {
+                throw new IllegalArgumentException("invalid hex char in:" + hexStr);
+            }
+            data[i] = (byte) ((high << 4) | low);
+        }
+        return data;
     }
 
     /**
@@ -89,37 +82,22 @@ public class NettyByteUtils {
      * @return 累加和
      */
     public static int sumBytes(byte[] bytes) {
-        int check = 0x00;
+        int sum = 0;
         for (int i = 0; i < bytes.length; i++) {
-            check += byteToInt(bytes[i]);
+            sum += bytes[i] & 0xFF;
         }
-        return check;
-    }
-    
-    private static int byteToInt(byte b) {
-        return (int) (b & 0xff);
-    }
-
-    public static byte[] intToByte2(int i) {
-        byte[] result = new byte[2];
-        result[0] = (byte) ((i >> 8) & 0xFF);
-        result[1] = (byte) (i & 0xFF);
-        return result;
+        return sum;
     }
 
     /**
      * 将整数转换为 4 字节大端数组。
      *
-     * @param i 整数
+     * @param value 整数
      * @return 4 字节大端数组
      */
-    public static byte[] intToByte4(int i) {
-        byte[] result = new byte[4];
-        result[0] = (byte) ((i >> 24) & 0xFF);
-        result[1] = (byte) ((i >> 16) & 0xFF);
-        result[2] = (byte) ((i >> 8) & 0xFF);
-        result[3] = (byte) (i & 0xFF);
-        return result;
+    public static byte[] intToBytes(int value) {
+        return new byte[] { (byte) ((value >> 24) & 0xFF), (byte) ((value >> 16) & 0xFF),
+                (byte) ((value >> 8) & 0xFF), (byte) (value & 0xFF) };
     }
 
     /**
@@ -130,29 +108,12 @@ public class NettyByteUtils {
      */
     public static int bytesToInt(byte[] bytes) {
         Objects.requireNonNull(bytes, "bytes");
-        int value = 0;
-        int total = bytes.length;
-        for (int i = 0; i < total; i++) {
-            int shift = (total - 1 - i) * 8;
-            value += (bytes[i] & 0xFF) << shift;
+        if (bytes.length > 4) {
+            throw new IllegalArgumentException("bytes length must be <= 4: " + bytes.length);
         }
-        return value;
-    }
-
-    public static int byte2ToInt(byte[] bytes) {
         int value = 0;
-        for (int i = 0; i < 2; i++) {
-            int shift = (1 - i) * 8;
-            value += (bytes[i] & 0xFF) << shift;
-        }
-        return value;
-    }
-
-    public static int byte4ToInt(byte[] bytes) {
-        int value = 0;
-        for (int i = 0; i < 4; i++) {
-            int shift = (3 - i) * 8;
-            value += (bytes[i] & 0xFF) << shift;
+        for (int i = 0; i < bytes.length; i++) {
+            value = (value << 8) | (bytes[i] & 0xFF);
         }
         return value;
     }

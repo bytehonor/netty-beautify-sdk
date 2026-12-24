@@ -77,7 +77,7 @@ public final class NettyMessageReceiver {
             doPayload(stamp, frame);
             break;
         default:
-            LOG.warn("unkonwn method:{}", method);
+            LOG.warn("unknown method:{}", method);
             break;
         }
     }
@@ -91,9 +91,13 @@ public final class NettyMessageReceiver {
      */
     private void doPayload(String stamp, NettyFrame frame) {
         String subject = frame.getSubject();
+        if (subject == null || subject.isEmpty()) {
+            LOG.warn("subject empty, body:{}, stamp:{}", frame.abbreviateBody(), stamp);
+            return;
+        }
         NettyConsumer consumer = factory.get(subject);
         if (consumer == null) {
-            LOG.warn("consumer null, subject:{}, body:{}, stamp:{}", subject, frame.beautifyBody(), stamp);
+            LOG.warn("consumer null, subject:{}, body:{}, stamp:{}", subject, frame.abbreviateBody(), stamp);
             return;
         }
         consumer.consume(stamp, NettyPayload.of(subject, frame.getBody()));

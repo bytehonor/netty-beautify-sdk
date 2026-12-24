@@ -1,22 +1,34 @@
 package com.bytehonor.sdk.beautify.netty.common.model;
 
-import org.junit.jupiter.api.Test;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.bytehonor.sdk.beautify.netty.common.util.NettyJsonUtils;
+import org.junit.jupiter.api.Test;
 
 public class NettyFrameTest {
 
-    private static final Logger LOG = LoggerFactory.getLogger(NettyFrameTest.class);
-    
     @Test
-    public void test() {
+    public void testHeartbeatFrame() {
         NettyFrame ping = NettyFrame.ping();
-        LOG.info("test3 ping:{}", NettyJsonUtils.toJson(ping));
-
-        LOG.info("test3 pong:{}", NettyJsonUtils.toJson(NettyFrame.pong()));
-
+        assertEquals(NettyFrame.PING, ping.getMethod());
+        NettyFrame pong = NettyFrame.pong();
+        assertEquals(NettyFrame.PONG, pong.getMethod());
     }
 
+    @Test
+    public void testAbbreviateBody() {
+        NettyFrame frame = new NettyFrame();
+        frame.setBody("short");
+        assertEquals("short", frame.abbreviateBody());
+
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < 150; i++) {
+            sb.append((char) ('a' + i % 26));
+        }
+        frame.setBody(sb.toString());
+        String abbreviated = frame.abbreviateBody();
+        assertTrue(abbreviated.endsWith("..."));
+        assertEquals(103, abbreviated.length());
+        assertEquals(sb.substring(0, 100) + "...", abbreviated);
+    }
 }

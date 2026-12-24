@@ -4,19 +4,22 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.util.CollectionUtils;
 
+import com.bytehonor.sdk.beautify.netty.common.cache.ChannelCacheHolder;
 import com.bytehonor.sdk.beautify.netty.common.cache.SubjectChannelCacheHolder;
+import com.bytehonor.sdk.beautify.netty.common.util.NettyChannelUtils;
 
+import io.netty.channel.Channel;
 import io.netty.channel.ChannelId;
 
 /**
  * subject 维度的连接数量限制器。
  * <p>
- * 当前实现会计算超限目标并记录日志，实际关闭连接的逻辑仍保持注释状态。
+ * 超过 limit 时关闭多出的连接并清理 subject 映射。
  * </p>
  *
  * @author lijianqiang
@@ -26,7 +29,7 @@ public class NettySubjectLimiter {
 
     private static final Logger LOG = LoggerFactory.getLogger(NettySubjectLimiter.class);
 
-    private static final List<SubjectLimiter> LIST = new ArrayList<SubjectLimiter>();
+    private static final List<SubjectLimiter> LIST = new CopyOnWriteArrayList<SubjectLimiter>();
 
     /**
      * 注册一个 subject 限制配置。
@@ -36,6 +39,7 @@ public class NettySubjectLimiter {
     public static void add(SubjectLimiter limiter) {
         Objects.requireNonNull(limiter, "limiter");
         Objects.requireNonNull(limiter.getSubject(), "subject");
+        validateLimit(limiter.getLimit());
         LIST.add(limiter);
     }
 
@@ -68,15 +72,21 @@ public class NettySubjectLimiter {
      */
     public static void limit(SubjectLimiter limiter) {
         Objects.requireNonNull(limiter, "limiter");
-
         doLimit(limiter.getSubject(), limiter.getLimit());
+    }
+
+    private static void validateLimit(int limit) {
+        if (limit < 0) {
+            throw new IllegalArgumentException("limit must be >= 0: " + limit);
+        }
     }
 
     private static void doLimit(String subject, int limit) {
         Objects.requireNonNull(subject, "subject");
+        validateLimit(limit);
 
         Set<ChannelId> raw = SubjectChannelCacheHolder.list(subject);
-        if (CollectionUtils.isEmpty(raw)) {
+        if (raw.isEmpty()) {
             return;
         }
         List<ChannelId> channels = new ArrayList<ChannelId>(raw);
@@ -86,21 +96,24 @@ public class NettySubjectLimiter {
             return;
         }
         LOG.warn("subject:{}, remove:{}, limit:{}, size:{} overlimit.", subject, remove, limit, size);
-
-        List<ChannelId> targets = new ArrayList<ChannelId>();
         for (int i = 0; i < remove; i++) {
-            targets.add(channels.get(i));
+            ChannelId target = channels.get(i);
+            try {
+                Channel channel = ChannelCacheHolder.get(target);
+                if (channel != null) {
+                    LOG.info("close overlimit channel, subject:{}, channel:{}", subject,
+                            NettyChannelUtils.remarkChannel(channel));
+                    channel.close();
+                }
+            } catch (Exception e) {
+                LOG.error("close overlimit channel error, subject:{}, channelId:{}", subject, target.asLongText(), e);
+            } finally {
+                SubjectChannelCacheHolder.remove(subject, target);
+                Channel channel = ChannelCacheHolder.get(target);
+                if (channel != null) {
+                    ChannelCacheHolder.remove(channel);
+                }
+            }
         }
-//        for (ChannelId target : targets) {
-//            try {
-//                Channel last = ChannelCacheManager.getChannel(target);
-//                if (last != null) {
-//                    last.close();
-//                }
-//                SubjectChannelCacheHolder.remove(subject, target);
-//            } catch (Exception e) {
-//                LOG.error("error", e);
-//            }
-//        }
     }
 }

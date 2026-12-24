@@ -19,31 +19,24 @@ import io.netty.util.concurrent.GlobalEventExecutor;
  */
 public class ChannelCacheHolder {
 
-    // 用于记录和管理所有已接入的 channel。
-    private static ChannelGroup CHANNELS = new DefaultChannelGroup(GlobalEventExecutor.INSTANCE);
+    // 用于记录和管理所有已接入的 channel，DefaultChannelGroup 内部线程安全且自动移除已关闭 channel。
+    private static final ChannelGroup CHANNELS = new DefaultChannelGroup(GlobalEventExecutor.INSTANCE);
 
     public static int size() {
         return CHANNELS.size();
     }
-
-//    public static Stream<Channel> parallelStream() {
-//        return CHANNELS.parallelStream();
-//    }
 
     public static Stream<Channel> stream() {
         return CHANNELS.stream();
     }
 
     /**
-     * 添加通道，已存在时不重复添加。
+     * 添加通道，DefaultChannelGroup 会按 ChannelId 去重。
      *
      * @param channel Netty 通道
      */
     public static void add(Channel channel) {
         if (channel == null) {
-            return;
-        }
-        if (get(channel.id()) != null) {
             return;
         }
         CHANNELS.add(channel);

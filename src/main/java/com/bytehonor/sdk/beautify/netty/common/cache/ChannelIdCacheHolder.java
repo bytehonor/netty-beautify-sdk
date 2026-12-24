@@ -24,17 +24,16 @@ public class ChannelIdCacheHolder {
         this.map = new ConcurrentHashMap<String, ChannelId>();
     }
 
-    public ConcurrentHashMap<String, ChannelId> getMAP() {
-        return map;
-    }
-
     /**
      * 添加 ChannelId。
      *
      * @param id 通道 ID
      */
     public void add(ChannelId id) {
-        map.put(id.asLongText(), id);
+        if (id == null) {
+            return;
+        }
+        map.putIfAbsent(id.asLongText(), id);
     }
 
     /**
@@ -43,6 +42,9 @@ public class ChannelIdCacheHolder {
      * @param id 通道 ID
      */
     public void remove(ChannelId id) {
+        if (id == null) {
+            return;
+        }
         map.remove(id.asLongText());
     }
 
@@ -53,7 +55,10 @@ public class ChannelIdCacheHolder {
      * @return true 表示已存在
      */
     public boolean contains(ChannelId id) {
-        return map.contains(id.asLongText());
+        if (id == null) {
+            return false;
+        }
+        return map.containsKey(id.asLongText());
     }
 
     /**
