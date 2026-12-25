@@ -11,6 +11,11 @@ import com.bytehonor.sdk.beautify.netty.common.util.NettyJsonUtils;
  * <p>
  * subject 保存对象类型全限定名，body 保存对象序列化后的 JSON 文本。
  * </p>
+ * <p>
+ * 设计约定：{@code body} 为不透明文本，默认保存业务对象的 JSON 文本；SDK 不对其内容做编码假设，
+ * 以保留对压缩、加密、Base64 等后续扩展的承载能力。若未来引入这类编码，应在消息信封层增加标记字段
+ * 并由消费端解码，而不是把 {@code body} 改为对象类型。
+ * </p>
  *
  * @author lijianqiang
  *
@@ -25,7 +30,7 @@ public class NettyPayload implements Serializable {
     private String subject;
 
     /**
-     * JSON 字符串形式的业务对象。
+     * 不透明文本，默认是业务对象的 JSON 文本，SDK 不假设其编码格式。
      */
     private String body;
 
